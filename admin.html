@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Адмін — КРОК 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:#0e0e0e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden;}
+body{padding-bottom:100px;}
+
+/* === HEADER (як на інших екранах) === */
+.header{padding:20px 18px 14px;}
+.h-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.h-title{font-size:26px;font-weight:700;color:#fff;letter-spacing:-0.5px;}
+.h-sub{font-size:13px;color:#666;margin-top:2px;}
+.badge-access{background:rgba(39,174,96,0.1);border:0.5px solid rgba(39,174,96,0.25);color:#27AE60;font-size:11px;padding:6px 12px;border-radius:100px;text-align:center;line-height:1.3;}
+.badge-access b{display:block;font-weight:500;}
+.badge-access span{font-size:9px;opacity:0.75;}
+
+/* === TOP BAR (для внутрішніх екранів) === */
+.topbar{
+  padding:18px 16px 10px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  position:sticky;
+  top:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  z-index:50;
+  border-bottom:0.5px solid transparent;
+  transition:border-color 0.2s;
+}
+.topbar.scrolled{border-bottom-color:#1e1e1e;}
+.back-btn{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  color:#ddd;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.back-btn:active{background:#252525;}
+.top-info{flex:1;min-width:0;}
+.top-title{font-size:17px;font-weight:600;color:#fff;}
+.top-sub{font-size:11px;color:#666;margin-top:1px;}
+
+.container{padding:0 16px;}
+
+/* === HERO CARD (градієнт як на інших екранах) === */
+.hero{
+  background:linear-gradient(135deg,#2a1414 0%,#1a0e0e 100%);
+  border:1px solid #3a1e1e;
+  border-radius:20px;
+  padding:18px;
+  margin-bottom:14px;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';
+  position:absolute;
+  top:-40px;
+  right:-40px;
+  width:140px;
+  height:140px;
+  background:radial-gradient(circle,rgba(255,51,51,0.15) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-lbl{font-size:10px;color:rgba(255,100,100,0.7);letter-spacing:0.6px;font-weight:500;margin-bottom:4px;}
+.hero-name{font-size:18px;font-weight:700;color:#fff;margin-bottom:12px;}
+.hero-stats{display:flex;gap:16px;}
+.hero-stat{display:flex;flex-direction:column;}
+.hero-stat-val{font-size:20px;font-weight:700;color:#fff;}
+.hero-stat-val.green{color:#27AE60;}
+.hero-stat-val.red{color:#FF3333;}
+.hero-stat-lbl{font-size:10px;color:#888;margin-top:2px;letter-spacing:0.2px;}
+
+/* === QUICK STATS === */
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:22px;}
+.stat{background:#1a1a1a;border:0.5px solid #262626;border-radius:14px;padding:12px 10px;text-align:center;}
+.stat-val{font-size:20px;font-weight:700;color:#fff;margin-bottom:3px;}
+.stat-val.red{color:#FF3333;}
+.stat-val.green{color:#27AE60;}
+.stat-lbl{font-size:10px;color:#666;letter-spacing:0.3px;}
+
+/* === MAIN ACTION CARDS === */
+.main-action{
+  width:100%;
+  padding:18px 16px;
+  border-radius:16px;
+  color:#fff;
+  border:none;
+  cursor:pointer;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  transition:transform 0.1s;
+  text-align:left;
+}
+.main-action:active{transform:scale(0.98);}
+.main-action.primary{
+  background:linear-gradient(135deg,#FF3333 0%,#C0392B 100%);
+  box-shadow:0 4px 20px rgba(255,51,51,0.25);
+}
+.main-action.secondary{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+}
+.main-action .ma-icon{
+  width:44px;
+  height:44px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  flex-shrink:0;
+  background:rgba(255,255,255,0.12);
+}
+.main-action.secondary .ma-icon{background:rgba(255,51,51,0.1);}
+.main-action .ma-text{flex:1;min-width:0;}
+.main-action .ma-title{font-size:15px;font-weight:600;margin-bottom:2px;}
+.main-action .ma-sub{font-size:11px;opacity:0.75;font-weight:400;}
+.main-action .ma-arrow{font-size:18px;opacity:0.5;}
+
+/* === SECTION TITLE === */
+.sec{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin:6px 2px 10px;
+}
+.sec-title{font-size:15px;font-weight:600;color:#eee;}
+.sec-sub{font-size:11px;color:#666;}
+
+/* === LIST CARD (як теми в аналітиці) === */
+.list-card{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:14px;
+  padding:13px 14px;
+  margin-bottom:8px;
+  cursor:pointer;
+  transition:border-color 0.2s;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.list-card:active{border-color:#333;}
+.lc-icon{
+  width:42px;
+  height:42px;
+  border-radius:11px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  flex-shrink:0;
+  background:rgba(255,51,51,0.08);
+}
+.lc-icon.folder{background:rgba(127,119,221,0.12);}
+.lc-icon.student{background:rgba(39,174,96,0.1);}
+.lc-icon.trash{background:rgba(127,127,127,0.1);}
+.lc-info{flex:1;min-width:0;}
+.lc-name{font-size:14px;font-weight:600;color:#eee;margin-bottom:3px;}
+.lc-meta{font-size:11px;color:#666;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.lc-dot{width:3px;height:3px;border-radius:50%;background:#333;flex-shrink:0;}
+.lc-badge{
+  font-size:10px;
+  padding:2px 8px;
+  border-radius:100px;
+  background:#252525;
+  color:#888;
+}
+.lc-badge.public{background:rgba(39,174,96,0.12);color:#27AE60;}
+.lc-badge.private{background:rgba(244,166,42,0.12);color:#F4A62A;}
+.lc-right{display:flex;align-items:center;gap:8px;}
+.lc-count{font-size:12px;color:#888;}
+.lc-arrow{font-size:15px;color:#444;}
+.lc-del{
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:rgba(255,51,51,0.08);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#FF3333;
+  font-size:11px;
+  cursor:pointer;
+}
+.lc-del:active{background:rgba(255,51,51,0.2);}
+
+/* === QUIZ CARD (з номером) === */
+.quiz-card{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:8px;
+  cursor:pointer;
+  transition:border-color 0.2s;
+}
+.quiz-card:active{border-color:#333;}
+.qc-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;}
+.qc-name-wrap{flex:1;min-width:0;padding-right:10px;}
+.qc-num{font-size:10px;color:#555;font-weight:500;margin-bottom:3px;letter-spacing:0.4px;}
+.qc-name{font-size:14px;font-weight:600;color:#eee;line-height:1.4;}
+.qc-resp{
+  font-size:10px;
+  color:#27AE60;
+  background:rgba(39,174,96,0.1);
+  padding:3px 8px;
+  border-radius:100px;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.qc-meta{display:flex;gap:10px;font-size:11px;color:#666;flex-wrap:wrap;}
+.qc-meta .pill{display:flex;align-items:center;gap:4px;}
+
+/* === SEARCH === */
+.search-wrap{
+  position:relative;
+  margin-bottom:14px;
+}
+.search-input{
+  width:100%;
+  padding:11px 14px 11px 40px;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:12px;
+  color:#eee;
+  font-size:13px;
+  outline:none;
+}
+.search-input:focus{border-color:#FF3333;}
+.search-input::placeholder{color:#444;}
+.search-icon{
+  position:absolute;
+  left:14px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:14px;
+  color:#555;
+  pointer-events:none;
+}
+
+/* === PAGINATION === */
+.pagination{
+  display:flex;
+  justify-content:center;
+  gap:6px;
+  padding:16px 0;
+  flex-wrap:wrap;
+}
+.page-btn{
+  min-width:34px;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:10px;
+  color:#888;
+  font-size:13px;
+  cursor:pointer;
+  font-weight:500;
+}
+.page-btn.on{
+  background:#FF3333;
+  border-color:#FF3333;
+  color:#fff;
+  font-weight:700;
+}
+
+/* === INFO BLOCK (на екрані тесту) === */
+.info-block{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:14px;
+  padding:14px 16px;
+  margin-bottom:14px;
+}
+.info-row{
+  display:flex;
+  font-size:13px;
+  line-height:1.7;
+  color:#ccc;
+  align-items:center;
+  gap:6px;
+}
+.info-row .ir-label{color:#666;}
+.info-row .ir-val{color:#eee;font-weight:500;}
+.info-link{
+  background:#0e0e0e;
+  padding:10px 12px;
+  border-radius:10px;
+  font-family:monospace;
+  font-size:11px;
+  color:#6a8fb5;
+  margin-top:10px;
+  word-break:break-all;
+  border:0.5px solid #262626;
+}
+
+/* === ACTION LIST === */
+.action{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 14px;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:12px;
+  margin-bottom:7px;
+  cursor:pointer;
+  transition:all 0.15s;
+}
+.action:active{background:#222;}
+.action-icon{
+  width:32px;
+  height:32px;
+  border-radius:9px;
+  background:rgba(255,255,255,0.04);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:15px;
+  flex-shrink:0;
+}
+.action-text{flex:1;font-size:14px;color:#eee;font-weight:500;}
+.action-sub{font-size:10px;color:#666;margin-top:2px;font-weight:400;}
+.action-arr{font-size:14px;color:#444;}
+.action.danger .action-text{color:#FF3333;}
+.action.danger .action-icon{background:rgba(255,51,51,0.1);}
+
+/* === FORM === */
+.form-field{margin-bottom:14px;}
+.form-lbl{font-size:11px;color:#666;letter-spacing:0.3px;margin-bottom:8px;font-weight:500;}
+.form-input{
+  width:100%;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:12px;
+  padding:13px 14px;
+  font-size:14px;
+  color:#eee;
+  outline:none;
+  font-family:inherit;
+}
+.form-input:focus{border-color:#FF3333;}
+.form-input::placeholder{color:#3a3a3a;}
+textarea.form-input{resize:vertical;min-height:100px;}
+
+.hint{font-size:11px;color:#555;margin-top:8px;line-height:1.5;}
+
+/* === BOTTOM CTA === */
+.cta-bar{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:0.5px solid #1e1e1e;
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom,0));
+  z-index:100;
+  display:flex;
+  gap:8px;
+}
+.cta-btn{
+  flex:1;
+  padding:15px;
+  border-radius:14px;
+  font-size:15px;
+  font-weight:600;
+  border:none;
+  cursor:pointer;
+}
+.cta-btn.primary{
+  background:linear-gradient(135deg,#FF3333 0%,#C0392B 100%);
+  color:#fff;
+  box-shadow:0 4px 16px rgba(255,51,51,0.25);
+}
+.cta-btn.secondary{
+  background:#1a1a1a;
+  border:0.5px solid #2a2a2a;
+  color:#ddd;
+  flex:0 0 auto;
+  padding:15px 20px;
+}
+.cta-btn:active{transform:scale(0.98);}
+
+/* === UPLOAD ZONE === */
+.upload-zone{
+  border:1.5px dashed #2a2a2a;
+  border-radius:16px;
+  padding:40px 20px;
+  text-align:center;
+  background:#141414;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.upload-zone:active{border-color:#FF3333;background:#1a1414;}
+.upload-icon{font-size:44px;margin-bottom:12px;}
+.upload-title{font-size:15px;color:#eee;font-weight:600;margin-bottom:4px;}
+.upload-sub{font-size:11px;color:#555;}
+
+/* === STEPS INDICATOR === */
+.steps{
+  display:flex;
+  gap:6px;
+  padding:8px 16px 14px;
+}
+.step{
+  flex:1;
+  height:3px;
+  border-radius:3px;
+  background:#262626;
+}
+.step.done{background:#FF3333;}
+
+/* === CHOICE CARDS === */
+.choice-card{
+  background:#1a1a1a;
+  border:1px solid #262626;
+  border-radius:14px;
+  padding:16px;
+  margin-bottom:10px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  transition:all 0.15s;
+}
+.choice-card:active{border-color:#FF3333;background:#1e1414;}
+.choice-icon{
+  width:50px;
+  height:50px;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+  flex-shrink:0;
+  background:rgba(255,51,51,0.08);
+}
+.choice-info{flex:1;min-width:0;}
+.choice-title{font-size:15px;font-weight:600;color:#eee;margin-bottom:3px;}
+.choice-sub{font-size:11px;color:#666;line-height:1.5;}
+.choice-arr{font-size:16px;color:#444;}
+
+/* === SCREENS === */
+.screen{display:none;}
+.screen.active{display:block;}
+
+@media (min-width:500px){
+  body{max-width:420px;margin:0 auto;border-left:1px solid #1e1e1e;border-right:1px solid #1e1e1e;min-height:100vh;}
+  .topbar{max-width:420px;}
+  .cta-bar{max-width:420px;margin:0 auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SCREEN 1: MAIN ADMIN ============ -->
+<div class="screen active" id="s-main">
+  <div class="header">
+    <div class="h-top">
+      <div>
+        <div class="h-title">Привіт, викладач 👋</div>
+        <div class="h-sub">Панель керування</div>
+      </div>
+      <div class="badge-access">
+        <b>Адмін</b>
+        <span>повний доступ</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <div class="hero">
+      <div class="hero-lbl">ЗАГАЛЬНА СТАТИСТИКА</div>
+      <div class="hero-name">Alma Mater · КРОК 1</div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-val">24</div>
+          <div class="hero-stat-lbl">ТЕСТІВ</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val green">18</div>
+          <div class="hero-stat-lbl">СТУДЕНТІВ</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val red">3</div>
+          <div class="hero-stat-lbl">У КОШИКУ</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="main-action primary" onclick="go('s-newquiz-1')">
+      <div class="ma-icon">➕</div>
+      <div class="ma-text">
+        <div class="ma-title">Створити новий тест</div>
+        <div class="ma-sub">PDF, текст або вручну</div>
+      </div>
+      <div class="ma-arrow">›</div>
+    </button>
+
+    <button class="main-action secondary" onclick="go('s-quizzes')">
+      <div class="ma-icon">📚</div>
+      <div class="ma-text">
+        <div class="ma-title">Керування тестами</div>
+        <div class="ma-sub">24 тести</div>
+      </div>
+      <div class="ma-arrow">›</div>
+    </button>
+
+    <button class="main-action secondary" onclick="go('s-folders')">
+      <div class="ma-icon">📁</div>
+      <div class="ma-text">
+        <div class="ma-title">Папки</div>
+        <div class="ma-sub">7 папок</div>
+      </div>
+      <div class="ma-arrow">›</div>
+    </button>
+
+    <button class="main-action secondary" onclick="go('s-students')">
+      <div class="ma-icon">👥</div>
+      <div class="ma-text">
+        <div class="ma-title">Студенти</div>
+        <div class="ma-sub">18 з доступом</div>
+      </div>
+      <div class="ma-arrow">›</div>
+    </button>
+
+  </div>
+</div>
+
+<!-- ============ SCREEN 2: QUIZZES ============ -->
+<div class="screen" id="s-quizzes">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-main')">‹</div>
+    <div class="top-info">
+      <div class="top-title">📚 Ваші тести</div>
+      <div class="top-sub">24 тести · сторінка 1 з 5</div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <div class="search-wrap">
+      <div class="search-icon">🔍</div>
+      <input type="text" class="search-input" placeholder="Пошук за назвою...">
+    </div>
+
+    <div class="quiz-card" onclick="go('s-quiz-view')">
+      <div class="qc-head">
+        <div class="qc-name-wrap">
+          <div class="qc-num">№1</div>
+          <div class="qc-name">(М) 1 заняття 2025 1д</div>
+        </div>
+        <div class="qc-resp">2 відповіли</div>
+      </div>
+      <div class="qc-meta">
+        <span class="pill">📁 (М) 2025 1д</span>
+        <span class="pill">🖋 21 питання</span>
+        <span class="pill">⏱ 1 хв</span>
+      </div>
+    </div>
+
+    <div class="quiz-card" onclick="go('s-quiz-view')">
+      <div class="qc-head">
+        <div class="qc-name-wrap">
+          <div class="qc-num">№2</div>
+          <div class="qc-name">2018 рік (Eng)</div>
+        </div>
+        <div class="qc-resp">1 відповів</div>
+      </div>
+      <div class="qc-meta">
+        <span class="pill">📁 Англійські тести</span>
+        <span class="pill">🖋 28 питань</span>
+        <span class="pill">⏱ 1 хв</span>
+      </div>
+    </div>
+
+    <div class="quiz-card" onclick="go('s-quiz-view')">
+      <div class="qc-head">
+        <div class="qc-name-wrap">
+          <div class="qc-num">№3</div>
+          <div class="qc-name">1 заняття 2026 Лютий (2)</div>
+        </div>
+      </div>
+      <div class="qc-meta">
+        <span class="pill">📁 2026 лютий (2)</span>
+        <span class="pill">🖋 13 питань</span>
+        <span class="pill">⏱ 1 хв</span>
+      </div>
+    </div>
+
+    <div class="quiz-card" onclick="go('s-quiz-view')">
+      <div class="qc-head">
+        <div class="qc-name-wrap">
+          <div class="qc-num">№4</div>
+          <div class="qc-name">9 заняття 2024 1д 1в</div>
+        </div>
+      </div>
+      <div class="qc-meta">
+        <span class="pill">📁 2024 1д 1в</span>
+        <span class="pill">🖋 12 питань</span>
+        <span class="pill">⏱ 1 хв</span>
+      </div>
+    </div>
+
+    <div class="quiz-card" onclick="go('s-quiz-view')">
+      <div class="qc-head">
+        <div class="qc-name-wrap">
+          <div class="qc-num">№5</div>
+          <div class="qc-name">1 заняття 2026 Лютий</div>
+        </div>
+      </div>
+      <div class="qc-meta">
+        <span class="pill">📁 2026 лютий (1)</span>
+        <span class="pill">🖋 23 питання</span>
+        <span class="pill">⏱ 1 хв</span>
+      </div>
+    </div>
+
+    <div class="pagination">
+      <div class="page-btn on">1</div>
+      <div class="page-btn">2</div>
+      <div class="page-btn">3</div>
+      <div class="page-btn">4</div>
+      <div class="page-btn">5</div>
+    </div>
+
+    <button class="main-action primary" onclick="go('s-newquiz-1')">
+      <div class="ma-icon">➕</div>
+      <div class="ma-text">
+        <div class="ma-title">Створити новий тест</div>
+      </div>
+      <div class="ma-arrow">›</div>
+    </button>
+
+    <button class="main-action secondary" onclick="go('s-trash')">
+      <div class="ma-icon">🗑</div>
+      <div class="ma-text">
+        <div class="ma-title">Кошик</div>
+        <div class="ma-sub">3 видалені тести</div>
+      </div>
+      <div class="ma-arrow">›</div>
+    </button>
+
+  </div>
+</div>
+
+<!-- ============ SCREEN 3: FOLDERS ============ -->
+<div class="screen" id="s-folders">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-main')">‹</div>
+    <div class="top-info">
+      <div class="top-title">📁 Папки</div>
+      <div class="top-sub">7 розділів</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="list-card" onclick="go('s-folder-view')">
+      <div class="lc-icon folder">📂</div>
+      <div class="lc-info">
+        <div class="lc-name">Буклети</div>
+        <div class="lc-meta"><span>10 тестів</span><div class="lc-dot"></div><span class="lc-badge public">🌍 Публічна</span></div>
+      </div>
+      <div class="lc-right">
+        <div class="lc-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="list-card" onclick="go('s-folder-view')">
+      <div class="lc-icon folder">📂</div>
+      <div class="lc-info">
+        <div class="lc-name">Загальні</div>
+        <div class="lc-meta"><span>8 тестів</span><div class="lc-dot"></div><span class="lc-badge public">🌍 Публічна</span></div>
+      </div>
+      <div class="lc-right">
+        <div class="lc-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="list-card" onclick="go('s-folder-view')">
+      <div class="lc-icon folder">📂</div>
+      <div class="lc-info">
+        <div class="lc-name">Англійські тести</div>
+        <div class="lc-meta"><span>2 тести</span><div class="lc-dot"></div><span class="lc-badge private">🎓 Приватна</span></div>
+      </div>
+      <div class="lc-right">
+        <div class="lc-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="list-card" onclick="go('s-folder-view')">
+      <div class="lc-icon folder">📂</div>
+      <div class="lc-info">
+        <div class="lc-name">2026 лютий (2)</div>
+        <div class="lc-meta"><span>1 тест</span><div class="lc-dot"></div><span class="lc-badge private">🎓 Приватна</span></div>
+      </div>
+      <div class="lc-right">
+        <div class="lc-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="list-card" onclick="go('s-folder-view')">
+      <div class="lc-icon folder">📂</div>
+      <div class="lc-info">
+        <div class="lc-name">2025 2д (2)</div>
+        <div class="lc-meta"><span>3 тести</span><div class="lc-dot"></div><span class="lc-badge private">🎓 Приватна</span></div>
+      </div>
+      <div class="lc-right">
+        <div class="lc-arrow">›</div>
+      </div>
+    </div>
+
+    <div class="list-card" onclick="go('s-folder-view')">
+      <div class="lc-icon folder">📂</div>
+      <div class="lc-info">
+        <div class="lc-name">(М) 2025 1д</div>
+        <div class="lc-meta"><span>2 тести</span><div class="lc-dot"></div><span class="lc-badge private">🎓 Приватна</span></div>
+      </div>
+      <div class="lc-right">
+        <div class="lc-arrow">›</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ SCREEN 4: FOLDER VIEW ============ -->
+<div class="screen" id="s-folder-view">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-folders')">‹</div>
+    <div class="top-info">
+      <div class="top-title">📁 Буклети</div>
+      <div class="top-sub">10 тестів · Публічна</div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <div class="list-card" onclick="go('s-quiz-view')">
+      <div class="lc-icon">🫀</div>
+      <div class="lc-info">
+        <div class="lc-name">2026 лютий</div>
+        <div class="lc-meta"><span>13 питань</span></div>
+      </div>
+      <div class="lc-right">
+        <div class="lc-del" onclick="event.stopPropagation();alert('Прибрати з папки?')">❌</div>
+      </div>
+    </div>
+
+    <div class="list-card" onclick="go('s-quiz-view')">
+      <div class="lc-icon">🫀</div>
+      <div class="lc-info">
+        <div class="lc-name">2025 2д</div>
+        <div class="lc-meta"><span>25 питань</span></div>
+      </div>
+      <div class="lc-right">
+        <div class="lc-del" onclick="event.stopPropagation();alert('Прибрати з папки?')">❌</div>
+      </div>
+    </div>
+
+    <div class="list-card" onclick="go('s-quiz-view')">
+      <div class="lc-icon">🫀</div>
+      <div class="lc-info">
+        <div class="lc-name">2025 1д</div>
+        <div class="lc-meta"><span>30 питань</span></div>
+      </div>
+      <div class="lc-right">
+        <div class="lc-del" onclick="event.stopPropagation();alert('Прибрати з папки?')">❌</div>
+      </div>
+    </div>
+
+    <div class="list-card" onclick="go('s-quiz-view')">
+      <div class="lc-icon">🫀</div>
+      <div class="lc-info">
+        <div class="lc-name">2024 2д 2в (1)</div>
+        <div class="lc-meta"><span>18 питань</span></div>
+      </div>
+      <div class="lc-right">
+        <div class="lc-del" onclick="event.stopPropagation();alert('Прибрати з папки?')">❌</div>
+      </div>
+    </div>
+
+    <div class="list-card" onclick="go('s-quiz-view')">
+      <div class="lc-icon">🫀</div>
+      <div class="lc-info">
+        <div class="lc-name">2024 2д1в</div>
+        <div class="lc-meta"><span>22 питання</span></div>
+      </div>
+      <div class="lc-right">
+        <div class="lc-del" onclick="event.stopPropagation();alert('Прибрати з папки?')">❌</div>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <div class="sec"><div class="sec-title">Дії з папкою</div></div>
+
+      <div class="action">
+        <div class="action-icon" style="background:rgba(39,174,96,0.1);">📥</div>
+        <div>
+          <div class="action-text">Додати існуючі тести</div>
+          <div class="action-sub">Перенести з інших папок</div>
+        </div>
+        <div class="action-arr" style="margin-left:auto;">›</div>
+      </div>
+
+      <div class="action">
+        <div class="action-icon" style="background:rgba(39,174,96,0.1);">🌍</div>
+        <div>
+          <div class="action-text">Відкрити всю папку</div>
+          <div class="action-sub">Доступ для всіх</div>
+        </div>
+        <div class="action-arr" style="margin-left:auto;">›</div>
+      </div>
+
+      <div class="action">
+        <div class="action-icon" style="background:rgba(244,166,42,0.1);">🔒</div>
+        <div>
+          <div class="action-text">Закрити папку</div>
+          <div class="action-sub">Тільки студенти</div>
+        </div>
+        <div class="action-arr" style="margin-left:auto;">›</div>
+      </div>
+
+      <div class="action danger" onclick="alert('Розформувати?')">
+        <div class="action-icon">🗑</div>
+        <div>
+          <div class="action-text">Розформувати папку</div>
+          <div class="action-sub">Тести перейдуть у «Загальні»</div>
+        </div>
+        <div class="action-arr" style="margin-left:auto;">›</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ SCREEN 5: QUIZ VIEW ============ -->
+<div class="screen" id="s-quiz-view">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-folder-view')">‹</div>
+    <div class="top-info">
+      <div class="top-title">Керування тестом</div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <div class="hero">
+      <div class="hero-lbl">📁 2023 (1)</div>
+      <div class="hero-name">1 заняття 2023 (1)</div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-val">30</div>
+          <div class="hero-stat-lbl">ПИТАНЬ</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val green">1</div>
+          <div class="hero-stat-lbl">ВІДПОВІВ</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val">🎓</div>
+          <div class="hero-stat-lbl">ПРИВАТНИЙ</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-block">
+      <div class="info-row">
+        <span class="ir-label">🔗 Посилання:</span>
+      </div>
+      <div class="info-link">t.me/almamater_quiz_bot?start=9</div>
+    </div>
+
+    <button class="main-action primary" onclick="alert('🚀 Пройти тест')">
+      <div class="ma-icon">🚀</div>
+      <div class="ma-text">
+        <div class="ma-title">Пройти тест</div>
+        <div class="ma-sub">Перевірити як працює</div>
+      </div>
+      <div class="ma-arrow">›</div>
+    </button>
+
+    <div class="sec" style="margin-top:12px;"><div class="sec-title">Налаштування</div></div>
+
+    <div class="action" onclick="alert('🌍 Зробити загальним')">
+      <div class="action-icon" style="background:rgba(39,174,96,0.1);">🌍</div>
+      <div>
+        <div class="action-text">Зробити загальним</div>
+        <div class="action-sub">Зараз: 🎓 Приватний</div>
+      </div>
+      <div class="action-arr" style="margin-left:auto;">›</div>
+    </div>
+
+    <div class="action" onclick="alert('✏️ Змінити назву')">
+      <div class="action-icon">✏️</div>
+      <div>
+        <div class="action-text">Змінити назву</div>
+      </div>
+      <div class="action-arr" style="margin-left:auto;">›</div>
+    </div>
+
+    <div class="action" onclick="alert('📦 Змінити папку')">
+      <div class="action-icon">📦</div>
+      <div>
+        <div class="action-text">Змінити папку</div>
+      </div>
+      <div class="action-arr" style="margin-left:auto;">›</div>
+    </div>
+
+    <div class="action" onclick="alert('🖼 Змінити іконку')">
+      <div class="action-icon">🖼</div>
+      <div>
+        <div class="action-text">Змінити іконку</div>
+        <div class="action-sub">Зараз: 🫀</div>
+      </div>
+      <div class="action-arr" style="margin-left:auto;">›</div>
+    </div>
+
+    <div class="action" onclick="alert('↗ Надіслати у групу')">
+      <div class="action-icon">↗️</div>
+      <div>
+        <div class="action-text">Надіслати у групу</div>
+      </div>
+      <div class="action-arr" style="margin-left:auto;">›</div>
+    </div>
+
+    <div class="sec" style="margin-top:12px;"><div class="sec-title">Питання</div></div>
+
+    <div class="action" onclick="alert('Редагувати питання')">
+      <div class="action-icon" style="background:rgba(127,119,221,0.12);">📝</div>
+      <div>
+        <div class="action-text">Редагувати питання</div>
+        <div class="action-sub">30 питань у тесті</div>
+      </div>
+      <div class="action-arr" style="margin-left:auto;">›</div>
+    </div>
+
+    <div class="action" onclick="go('s-newquiz-5')">
+      <div class="action-icon" style="background:rgba(255,51,51,0.1);">➕</div>
+      <div>
+        <div class="action-text">Додати питання</div>
+        <div class="action-sub">PDF, текст або вручну</div>
+      </div>
+      <div class="action-arr" style="margin-left:auto;">›</div>
+    </div>
+
+    <div class="sec" style="margin-top:12px;"><div class="sec-title">Результати</div></div>
+
+    <div class="action" onclick="alert('Статистика')">
+      <div class="action-icon" style="background:rgba(39,174,96,0.1);">📊</div>
+      <div>
+        <div class="action-text">Статистика</div>
+        <div class="action-sub">1 студент здав</div>
+      </div>
+      <div class="action-arr" style="margin-left:auto;">›</div>
+    </div>
+
+    <div class="action danger" onclick="alert('Видалити в кошик?')" style="margin-top:14px;">
+      <div class="action-icon">🗑</div>
+      <div>
+        <div class="action-text">Видалити в кошик</div>
+      </div>
+      <div class="action-arr" style="margin-left:auto;">›</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============ ФЛОУ СТВОРЕННЯ ТЕСТУ ============ -->
+
+<!-- STEP 1: Folder -->
+<div class="screen" id="s-newquiz-1">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-main')">‹</div>
+    <div class="top-info">
+      <div class="top-title">Новий тест</div>
+      <div class="top-sub">Крок 1 з 4 · Папка</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step done"></div>
+    <div class="step"></div>
+    <div class="step"></div>
+    <div class="step"></div>
+  </div>
+
+  <div class="container">
+    <div class="sec"><div class="sec-title">Куди зберегти тест?</div></div>
+
+    <div class="list-card" onclick="go('s-newquiz-2')">
+      <div class="lc-icon folder">📂</div>
+      <div class="lc-info">
+        <div class="lc-name">Буклети</div>
+        <div class="lc-meta"><span>10 тестів</span></div>
+      </div>
+      <div class="lc-right"><div class="lc-arrow">›</div></div>
+    </div>
+
+    <div class="list-card" onclick="go('s-newquiz-2')">
+      <div class="lc-icon folder">📂</div>
+      <div class="lc-info">
+        <div class="lc-name">Загальні</div>
+        <div class="lc-meta"><span>8 тестів</span></div>
+      </div>
+      <div class="lc-right"><div class="lc-arrow">›</div></div>
+    </div>
+
+    <div class="list-card" onclick="go('s-newquiz-2')">
+      <div class="lc-icon folder">📂</div>
+      <div class="lc-info">
+        <div class="lc-name">2026 лютий (2)</div>
+        <div class="lc-meta"><span>1 тест</span></div>
+      </div>
+      <div class="lc-right"><div class="lc-arrow">›</div></div>
+    </div>
+
+    <div class="list-card" style="border-color:rgba(255,51,51,0.3);background:rgba(255,51,51,0.05);" onclick="go('s-newquiz-newfolder')">
+      <div class="lc-icon" style="background:rgba(255,51,51,0.15);">➕</div>
+      <div class="lc-info">
+        <div class="lc-name" style="color:#FF3333;">Створити нову папку</div>
+      </div>
+      <div class="lc-right"><div class="lc-arrow" style="color:#FF3333;">›</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 1b: New folder -->
+<div class="screen" id="s-newquiz-newfolder">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-newquiz-1')">‹</div>
+    <div class="top-info">
+      <div class="top-title">Нова папка</div>
+      <div class="top-sub">Крок 1 з 4</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step done"></div>
+    <div class="step"></div>
+    <div class="step"></div>
+    <div class="step"></div>
+  </div>
+
+  <div class="container">
+    <div class="form-field">
+      <div class="form-lbl">НАЗВА ПАПКИ</div>
+      <input type="text" class="form-input" placeholder="Наприклад: 2026 лютий (3)" autofocus>
+      <div class="hint">Ти зможеш додавати туди тести потім</div>
+    </div>
+  </div>
+
+  <div class="cta-bar">
+    <button class="cta-btn primary" onclick="go('s-newquiz-2')">Далі →</button>
+  </div>
+</div>
+
+<!-- STEP 2: Name -->
+<div class="screen" id="s-newquiz-2">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-newquiz-1')">‹</div>
+    <div class="top-info">
+      <div class="top-title">Новий тест</div>
+      <div class="top-sub">Крок 2 з 4 · Назва</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step done"></div>
+    <div class="step done"></div>
+    <div class="step"></div>
+    <div class="step"></div>
+  </div>
+
+  <div class="container">
+    <div class="form-field">
+      <div class="form-lbl">НАЗВА ТЕСТУ</div>
+      <input type="text" class="form-input" placeholder="Наприклад: 1 заняття 2026 Лютий" autofocus>
+      <div class="hint">Коротко і зрозуміло</div>
+    </div>
+  </div>
+
+  <div class="cta-bar">
+    <button class="cta-btn primary" onclick="go('s-newquiz-3')">Далі →</button>
+  </div>
+</div>
+
+<!-- STEP 3: Access -->
+<div class="screen" id="s-newquiz-3">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-newquiz-2')">‹</div>
+    <div class="top-info">
+      <div class="top-title">Новий тест</div>
+      <div class="top-sub">Крок 3 з 4 · Доступ</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step done"></div>
+    <div class="step done"></div>
+    <div class="step done"></div>
+    <div class="step"></div>
+  </div>
+
+  <div class="container">
+    <div class="sec"><div class="sec-title">Хто зможе проходити?</div></div>
+
+    <div class="choice-card" onclick="go('s-newquiz-4')">
+      <div class="choice-icon" style="background:rgba(39,174,96,0.12);">🌍</div>
+      <div class="choice-info">
+        <div class="choice-title">Для всіх</div>
+        <div class="choice-sub">Будь-хто з посиланням зможе пройти</div>
+      </div>
+      <div class="choice-arr">›</div>
+    </div>
+
+    <div class="choice-card" onclick="go('s-newquiz-4')">
+      <div class="choice-icon" style="background:rgba(244,166,42,0.12);">🎓</div>
+      <div class="choice-info">
+        <div class="choice-title">Тільки мої студенти</div>
+        <div class="choice-sub">Лише студенти з адмін-доступом</div>
+      </div>
+      <div class="choice-arr">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- STEP 4: Method -->
+<div class="screen" id="s-newquiz-4">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-newquiz-3')">‹</div>
+    <div class="top-info">
+      <div class="top-title">Новий тест</div>
+      <div class="top-sub">Крок 4 з 4 · Питання</div>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step done"></div>
+    <div class="step done"></div>
+    <div class="step done"></div>
+    <div class="step done"></div>
+  </div>
+
+  <div class="container">
+    <div class="sec"><div class="sec-title">Як додати питання?</div></div>
+
+    <div class="choice-card" onclick="go('s-newquiz-pdf')">
+      <div class="choice-icon">📄</div>
+      <div class="choice-info">
+        <div class="choice-title">Завантажити PDF</div>
+        <div class="choice-sub">Gemini розпізнає автоматично</div>
+      </div>
+      <div class="choice-arr">›</div>
+    </div>
+
+    <div class="choice-card" onclick="go('s-newquiz-text')">
+      <div class="choice-icon" style="background:rgba(127,119,221,0.12);">📝</div>
+      <div class="choice-info">
+        <div class="choice-title">Вставити текст</div>
+        <div class="choice-sub">Копіпаст з будь-якого формату</div>
+      </div>
+      <div class="choice-arr">›</div>
+    </div>
+
+    <div class="choice-card" onclick="alert('Форма ручного введення')">
+      <div class="choice-icon" style="background:rgba(244,166,42,0.12);">✍️</div>
+      <div class="choice-info">
+        <div class="choice-title">Ввести вручну</div>
+        <div class="choice-sub">Якщо Gemini не впорався</div>
+      </div>
+      <div class="choice-arr">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- PDF Upload -->
+<div class="screen" id="s-newquiz-pdf">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-newquiz-4')">‹</div>
+    <div class="top-info">
+      <div class="top-title">Завантажити PDF</div>
+      <div class="top-sub">Макс 20 МБ</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="upload-zone">
+      <div class="upload-icon">📄</div>
+      <div class="upload-title">Натисни щоб обрати PDF</div>
+      <div class="upload-sub">або перетягни файл сюди</div>
+    </div>
+
+    <div class="hint" style="text-align:center;margin-top:14px;">
+      Gemini автоматично розпізнає всі питання.<br>
+      Після цього зможеш переглянути і виправити помилки.
+    </div>
+  </div>
+</div>
+
+<!-- Text Input -->
+<div class="screen" id="s-newquiz-text">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-newquiz-4')">‹</div>
+    <div class="top-info">
+      <div class="top-title">Вставити текст</div>
+      <div class="top-sub">Gemini обробить</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="form-field">
+      <div class="form-lbl">ТЕКСТ З ПИТАННЯМИ</div>
+      <textarea class="form-input" rows="14" placeholder="1. Хворий 58 р...&#10;A) Варіант&#10;B) Варіант&#10;C) Варіант&#10;D) Варіант&#10;E) Варіант&#10;&#10;2. Наступне питання..."></textarea>
+      <div class="hint">Gemini розпізнає питання з будь-якого формату тексту</div>
+    </div>
+  </div>
+
+  <div class="cta-bar">
+    <button class="cta-btn primary" onclick="alert('⏳ Gemini обробляє...')">🤖 Відправити в Gemini</button>
+  </div>
+</div>
+
+<!-- Add question to existing -->
+<div class="screen" id="s-newquiz-5">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-quiz-view')">‹</div>
+    <div class="top-info">
+      <div class="top-title">Додати питання</div>
+      <div class="top-sub">до тесту «1 заняття 2023»</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="sec"><div class="sec-title">Як додати?</div></div>
+
+    <div class="choice-card" onclick="go('s-newquiz-pdf')">
+      <div class="choice-icon">📄</div>
+      <div class="choice-info">
+        <div class="choice-title">Завантажити PDF</div>
+        <div class="choice-sub">Gemini розпізнає</div>
+      </div>
+      <div class="choice-arr">›</div>
+    </div>
+
+    <div class="choice-card" onclick="go('s-newquiz-text')">
+      <div class="choice-icon" style="background:rgba(127,119,221,0.12);">📝</div>
+      <div class="choice-info">
+        <div class="choice-title">Вставити текст</div>
+        <div class="choice-sub">Копіпаст з чату</div>
+      </div>
+      <div class="choice-arr">›</div>
+    </div>
+
+    <div class="choice-card" onclick="alert('Форма')">
+      <div class="choice-icon" style="background:rgba(244,166,42,0.12);">✍️</div>
+      <div class="choice-info">
+        <div class="choice-title">Ввести вручну</div>
+        <div class="choice-sub">Одне питання</div>
+      </div>
+      <div class="choice-arr">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ STUDENTS ============ -->
+<div class="screen" id="s-students">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-main')">‹</div>
+    <div class="top-info">
+      <div class="top-title">👥 Студенти</div>
+      <div class="top-sub">18 з доступом</div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <button class="main-action primary" onclick="alert('Додати студента')" style="margin-bottom:14px;">
+      <div class="ma-icon">➕</div>
+      <div class="ma-text">
+        <div class="ma-title">Додати студента</div>
+        <div class="ma-sub">Введи Telegram ID</div>
+      </div>
+      <div class="ma-arrow">›</div>
+    </button>
+
+    <div class="search-wrap">
+      <div class="search-icon">🔍</div>
+      <input type="text" class="search-input" placeholder="Пошук за іменем...">
+    </div>
+
+    <div class="list-card">
+      <div class="lc-icon student">🎓</div>
+      <div class="lc-info">
+        <div class="lc-name">Anna💜</div>
+        <div class="lc-meta"><span>ID: 1005426190</span></div>
+      </div>
+      <div class="lc-right"><div class="lc-arrow">›</div></div>
+    </div>
+
+    <div class="list-card">
+      <div class="lc-icon student">🎓</div>
+      <div class="lc-info">
+        <div class="lc-name">Vira Shvec</div>
+        <div class="lc-meta"><span>ID: 789654321</span></div>
+      </div>
+      <div class="lc-right"><div class="lc-arrow">›</div></div>
+    </div>
+
+    <div class="list-card">
+      <div class="lc-icon student">🎓</div>
+      <div class="lc-info">
+        <div class="lc-name">Angelina 💜</div>
+        <div class="lc-meta"><span>ID: 321654987</span></div>
+      </div>
+      <div class="lc-right"><div class="lc-arrow">›</div></div>
+    </div>
+
+    <div class="list-card">
+      <div class="lc-icon student">🎓</div>
+      <div class="lc-info">
+        <div class="lc-name">Євгенія</div>
+        <div class="lc-meta"><span>ID: 654987321</span></div>
+      </div>
+      <div class="lc-right"><div class="lc-arrow">›</div></div>
+    </div>
+
+    <div class="list-card">
+      <div class="lc-icon student">🎓</div>
+      <div class="lc-info">
+        <div class="lc-name">Yevheniia Korolova❤️</div>
+        <div class="lc-meta"><span>ID: 987321654</span></div>
+      </div>
+      <div class="lc-right"><div class="lc-arrow">›</div></div>
+    </div>
+
+    <div class="list-card">
+      <div class="lc-icon student">🎓</div>
+      <div class="lc-info">
+        <div class="lc-name">deordiychuk_ivanna</div>
+        <div class="lc-meta"><span>ID: 583057369</span></div>
+      </div>
+      <div class="lc-right"><div class="lc-arrow">›</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Trash -->
+<div class="screen" id="s-trash">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-quizzes')">‹</div>
+    <div class="top-info">
+      <div class="top-title">🗑 Кошик</div>
+      <div class="top-sub">3 видалені · зберігаються 24 год</div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="list-card">
+      <div class="lc-icon trash">🗑</div>
+      <div class="lc-info">
+        <div class="lc-name">Старий тест 2022</div>
+        <div class="lc-meta"><span>залишилось 22 год</span></div>
+      </div>
+      <div class="lc-right"><div class="lc-arrow">›</div></div>
+    </div>
+    <div class="list-card">
+      <div class="lc-icon trash">🗑</div>
+      <div class="lc-info">
+        <div class="lc-name">Тест на видалення</div>
+        <div class="lc-meta"><span>залишилось 18 год</span></div>
+      </div>
+      <div class="lc-right"><div class="lc-arrow">›</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function go(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+window.addEventListener('scroll',function(){
+  document.querySelectorAll('.topbar').forEach(function(tb){
+    if(window.scrollY>10) tb.classList.add('scrolled');
+    else tb.classList.remove('scrolled');
+  });
+});
+</script>
+
+</body>
+</html>

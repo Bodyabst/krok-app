@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Тест — КРОК 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:#0e0e0e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden;}
+body{padding-bottom:90px;}
+
+/* === TOP BAR with progress === */
+.topbar{
+  background:linear-gradient(180deg,#2a1414 0%,#1a0e0e 100%);
+  padding:14px 16px 14px;
+  position:sticky;
+  top:0;
+  z-index:50;
+  border-bottom:0.5px solid #3a1e1e;
+}
+.tb-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.tb-back{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.08);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:17px;
+  color:#fff;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.tb-back:active{background:rgba(255,255,255,0.15);}
+.tb-info{flex:1;min-width:0;}
+.tb-title{font-size:14px;font-weight:600;color:#fff;}
+.tb-sub{font-size:10px;color:rgba(255,255,255,0.55);margin-top:1px;}
+.tb-timer{
+  background:rgba(0,0,0,0.25);
+  border:0.5px solid rgba(255,255,255,0.1);
+  border-radius:10px;
+  padding:5px 12px;
+  font-size:14px;
+  font-weight:700;
+  color:#fff;
+  font-variant-numeric:tabular-nums;
+  min-width:60px;
+  text-align:center;
+}
+.tb-timer.danger{background:#FF3333;border-color:#FF3333;animation:pulse 0.8s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.6;}}
+
+.prog-wrap{display:flex;align-items:center;gap:10px;}
+.prog-bg{flex:1;height:4px;background:rgba(255,255,255,0.15);border-radius:3px;overflow:hidden;}
+.prog-fg{height:100%;background:#fff;border-radius:3px;transition:width 0.3s;}
+.prog-txt{font-size:11px;color:rgba(255,255,255,0.75);font-weight:500;min-width:50px;text-align:right;}
+
+.container{padding:14px 16px;}
+
+/* === QUESTION === */
+.q-tag{
+  display:inline-block;
+  font-size:10px;
+  padding:3px 10px;
+  background:rgba(255,51,51,0.12);
+  color:#FF7A7A;
+  border:0.5px solid rgba(255,51,51,0.3);
+  border-radius:20px;
+  margin-bottom:12px;
+  letter-spacing:0.4px;
+  font-weight:500;
+}
+.q-text{
+  font-size:15px;
+  line-height:1.7;
+  color:#e8e8e8;
+  margin-bottom:16px;
+}
+.kw{
+  border-radius:3px;
+  padding:1px 3px;
+  display:inline;
+  background:transparent;
+  color:inherit;
+  transition:background 0.9s ease,color 0.9s ease;
+}
+.kw.lit{
+  background:#F4D03F;
+  color:#111;
+  font-weight:500;
+}
+
+.hint{
+  font-size:11px;
+  color:#444;
+  text-align:center;
+  padding:8px 0 12px;
+}
+
+/* === OPTIONS === */
+.opts{margin-bottom:14px;}
+.opt{
+  border:1px solid #262626;
+  background:#1a1a1a;
+  border-radius:14px;
+  margin-bottom:9px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:all 0.2s;
+}
+.opt:active{transform:scale(0.99);}
+.opt-head{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 15px;
+}
+.opt-letter{
+  width:28px;
+  height:28px;
+  min-width:28px;
+  border-radius:50%;
+  background:#252525;
+  color:#888;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  font-weight:600;
+  transition:all 0.2s;
+}
+.opt-text{
+  flex:1;
+  font-size:14px;
+  line-height:1.5;
+  color:#ddd;
+  padding-top:2px;
+}
+.opt-arr{
+  font-size:14px;
+  color:#333;
+  margin-left:auto;
+  transition:transform 0.25s;
+  display:none;
+}
+
+/* Before answer — hover */
+.opt:not(.answered):hover{border-color:#333;}
+.opt:not(.answered):active{background:#222;}
+
+/* After answer */
+.opt.answered{cursor:pointer;}
+.opt.answered .opt-arr{display:block;}
+.opt.answered.open .opt-arr{transform:rotate(90deg);}
+
+.opt.correct{
+  border-color:#27AE60;
+  background:rgba(39,174,96,0.08);
+}
+.opt.correct .opt-letter{background:#27AE60;color:#fff;}
+.opt.correct .opt-arr{color:#27AE60;}
+
+.opt.wrong{
+  border-color:#FF3333;
+  background:rgba(255,51,51,0.06);
+}
+.opt.wrong .opt-letter{background:#FF3333;color:#fff;}
+.opt.wrong .opt-arr{color:#FF3333;}
+
+.opt-exp{
+  display:none;
+  padding:0 15px 14px 55px;
+  font-size:12px;
+  line-height:1.6;
+  color:#888;
+  border-top:0.5px solid rgba(255,255,255,0.05);
+  padding-top:10px;
+  margin-top:4px;
+}
+.opt.open .opt-exp{display:block;}
+.opt.correct.open .opt-exp{color:#88c9a3;}
+.opt.wrong.open .opt-exp{color:#d88;}
+.opt.neutral.open .opt-exp{color:#888;}
+
+.opt-img-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  margin-top:8px;
+  font-size:11px;
+  padding:5px 10px;
+  border-radius:7px;
+  background:rgba(255,255,255,0.05);
+  border:0.5px solid rgba(255,255,255,0.1);
+  color:#aaa;
+  cursor:pointer;
+}
+
+/* === HIGH YIELD BLOCK === */
+.hy{
+  background:linear-gradient(135deg,#2a2414 0%,#1a1608 100%);
+  border:1px solid rgba(244,208,63,0.3);
+  border-radius:16px;
+  padding:16px;
+  margin-top:16px;
+  margin-bottom:14px;
+  max-height:0;
+  opacity:0;
+  overflow:hidden;
+  transition:max-height 0.6s ease,opacity 0.4s ease,padding 0.4s ease;
+  padding-top:0;
+  padding-bottom:0;
+}
+.hy.show{max-height:800px;opacity:1;padding:16px;}
+
+.hy-header{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding-bottom:12px;
+  border-bottom:0.5px solid rgba(244,208,63,0.15);
+  margin-bottom:12px;
+}
+.hy-badge{
+  font-size:10px;
+  font-weight:800;
+  padding:4px 10px;
+  border-radius:20px;
+  background:#F4D03F;
+  color:#111;
+  letter-spacing:0.6px;
+}
+.hy-title-txt{font-size:12px;color:#888;font-weight:500;}
+
+.hy-correct{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:12px 14px;
+  background:rgba(39,174,96,0.1);
+  border-radius:12px;
+  border:0.5px solid rgba(39,174,96,0.25);
+  margin-bottom:14px;
+}
+.hy-correct-icon{font-size:16px;margin-top:-1px;}
+.hy-correct-txt{font-size:13px;line-height:1.55;color:#88c9a3;}
+.hy-correct-txt b{color:#27AE60;font-weight:600;}
+
+.hy-section{margin-bottom:12px;}
+.hy-section-title{
+  font-size:11px;
+  color:#c9a227;
+  letter-spacing:0.5px;
+  font-weight:600;
+  margin-bottom:8px;
+}
+.hy-text{font-size:13px;line-height:1.65;color:#bbb;}
+.hy-text p{margin-bottom:8px;}
+
+.hy-takeaway{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:12px 14px;
+  background:rgba(244,208,63,0.08);
+  border-radius:12px;
+  border:0.5px solid rgba(244,208,63,0.25);
+  margin-top:12px;
+}
+.hy-pin{font-size:16px;}
+.hy-takeaway-txt{font-size:13px;line-height:1.55;color:#d4b547;font-weight:500;}
+
+/* === BOTTOM BAR === */
+.bottom-bar{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:0.5px solid #1e1e1e;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom,0));
+  display:flex;
+  gap:8px;
+  z-index:100;
+}
+.btn-icon{
+  width:48px;
+  height:48px;
+  border-radius:12px;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  color:#888;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.btn-icon:active{background:#252525;}
+.btn-icon.saved{background:rgba(255,51,51,0.12);border-color:rgba(255,51,51,0.3);color:#FF3333;}
+.btn-main{
+  flex:1;
+  padding:14px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#FF3333 0%,#C0392B 100%);
+  color:#fff;
+  font-size:14px;
+  font-weight:700;
+  border:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  box-shadow:0 4px 16px rgba(255,51,51,0.25);
+}
+.btn-main:active{transform:scale(0.98);}
+.btn-main:disabled{opacity:0.4;cursor:not-allowed;box-shadow:none;}
+.btn-main.success{background:linear-gradient(135deg,#27AE60 0%,#1e8449 100%);box-shadow:0 4px 16px rgba(39,174,96,0.25);}
+
+/* === IMAGE OVERLAY === */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.95);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  padding:20px;
+  z-index:500;
+}
+.overlay.show{display:flex;}
+.ov-img{
+  width:300px;
+  height:220px;
+  background:#1a1a1a;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#555;
+  font-size:13px;
+  border:0.5px solid #2a2a2a;
+  margin-bottom:16px;
+}
+.ov-cap{font-size:13px;color:#aaa;text-align:center;max-width:300px;line-height:1.5;margin-bottom:20px;}
+.ov-close{padding:10px 30px;border-radius:10px;background:#FF3333;color:#fff;font-size:14px;font-weight:600;border:none;cursor:pointer;}
+
+/* === PAUSE / QUIT MODAL === */
+.modal-bg{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.8);
+  backdrop-filter:blur(8px);
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+  z-index:300;
+}
+.modal-bg.show{display:flex;}
+.modal{
+  width:100%;
+  max-width:420px;
+  background:#161616;
+  border-top-left-radius:24px;
+  border-top-right-radius:24px;
+  padding:22px 20px calc(22px + env(safe-area-inset-bottom,0));
+}
+.modal-handle{width:36px;height:4px;background:#333;border-radius:2px;margin:0 auto 18px;}
+.modal-title{font-size:18px;font-weight:700;color:#fff;margin-bottom:6px;}
+.modal-sub{font-size:13px;color:#888;margin-bottom:18px;line-height:1.5;}
+.modal-btn{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  font-size:14px;
+  font-weight:600;
+  border:none;
+  cursor:pointer;
+  margin-bottom:8px;
+}
+.modal-btn.primary{background:linear-gradient(135deg,#FF3333 0%,#C0392B 100%);color:#fff;}
+.modal-btn.secondary{background:#1a1a1a;border:0.5px solid #2a2a2a;color:#ddd;}
+.modal-btn.danger{background:rgba(255,51,51,0.12);color:#FF3333;border:0.5px solid rgba(255,51,51,0.3);}
+
+@media (min-width:500px){
+  body{max-width:420px;margin:0 auto;border-left:1px solid #1e1e1e;border-right:1px solid #1e1e1e;min-height:100vh;}
+  .topbar{max-width:420px;}
+  .bottom-bar{max-width:420px;margin:0 auto;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="tb-row">
+    <div class="tb-back" onclick="openQuit()">‹</div>
+    <div class="tb-info">
+      <div class="tb-title">Заняття 3 — СН</div>
+      <div class="tb-sub">Кардіологія · Питання 8 з 20</div>
+    </div>
+    <div class="tb-timer" id="timer">1:00</div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-bg"><div class="prog-fg" id="progBar" style="width:40%"></div></div>
+    <div class="prog-txt">8 / 20</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="q-tag" id="qSubject">...</div>
+
+  <div class="q-text" id="qText"></div>
+
+  <div class="hint" id="hintText">↓ Оберіть відповідь</div>
+
+  <div class="opts" id="optsContainer"></div>
+
+  <div class="hy" id="hy">
+    <div class="hy-header">
+      <div class="hy-badge">HIGH YIELD</div>
+      <div class="hy-title-txt">Ключовий розбір</div>
+    </div>
+
+    <div class="hy-correct">
+      <div class="hy-correct-icon">✅</div>
+      <div class="hy-correct-txt" id="hyCorrectBox"></div>
+    </div>
+
+    <div id="hyContentContainer"></div>
+  </div>
+
+
+<div class="bottom-bar">
+  <div class="btn-icon" onclick="openPause()">⏸</div>
+  <button class="btn-main" id="mainBtn" disabled onclick="nextQuestion()">
+    Оберіть відповідь
+  </button>
+  <div class="btn-icon" id="saveBtn" onclick="toggleSave()">📌</div>
+</div>
+
+<!-- Image overlay -->
+<div class="overlay" id="overlay" onclick="closeImg()">
+  <div class="ov-img">📷 Зображення</div>
+  <div class="ov-cap" id="ovCap"></div>
+  <button class="ov-close">Закрити</button>
+</div>
+
+<!-- Pause modal -->
+<div class="modal-bg" id="pauseModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">⏸ Тест на паузі</div>
+    <div class="modal-sub">Питання 8 з 20 · Таймер зупинено</div>
+    <button class="modal-btn primary" onclick="closePause()">▶ Продовжити</button>
+    <button class="modal-btn danger" onclick="openQuit()">🛑 Завершити тест</button>
+  </div>
+</div>
+
+<!-- Quit modal -->
+<div class="modal-bg" id="quitModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Завершити тест?</div>
+    <div class="modal-sub">Ви пройшли 7 з 20 питань. Невідповіді будуть зараховані як помилки, а результат збережено.</div>
+    <button class="modal-btn danger" onclick="quit()">🛑 Так, завершити</button>
+    <button class="modal-btn secondary" onclick="closeQuit()">Продовжити тест</button>
+  </div>
+</div>
+
+<script>
+// 1. НАШ "СКЛАД" (Масив з питаннями)
+// Бот буде просто генерувати і присилати сюди нові блоки {}
+const quizData = [
+  {
+    subject: "ПАТОФІЗІОЛОГІЯ",
+    text: "Хворий <span class='kw'>58 років</span>, скаржиться на <span class='kw'>біль за грудиною</span> при <span class='kw'>фізичному навантаженні</span>. На ЕКГ: <span class='kw'>депресія сегмента ST</span> у відведеннях <span class='kw'>V4–V6</span>. Який механізм виникнення болю найбільш імовірний?",
+
+    // Нова структура для High Yield
+    highYield: {
+      sectionTitle: "ПАТОФІЗІОЛОГІЯ", // Підзаголовок (може бути порожнім, якщо не потрібен)
+      content: "<p>Атеросклеротична бляшка фіксовано звужує просвіт коронарної артерії. У спокої кровотік достатній, але при навантаженні потреба міокарда в O₂ зростає у 3-4 рази — виникає відносна ішемія.</p><p>ЕКГ-ознака: <b>горизонтальна або низхідна депресія ST ≥1 мм</b>, тривалістю ≥80 мс від точки J. Локалізується в V4–V6 при ураженні лівої коронарної артерії.</p>",
+      takeaway: "Депресія ST при навантаженні + біль за грудиною = стабільна стенокардія, поки не доведено інше." // Текст для блоку з кнопкою
+    },
+
+    options: [
+      { letter: 'A', text: "Спазм коронарних артерій", isCorrect: false, exp: "❌ Характерний для стенокардії Принцметала — біль у спокої, підйом ST на ЕКГ, не депресія." },
+      // Приклад із зображенням:
+      { letter: 'B', text: "Ішемія міокарда через атеросклероз коронарних артерій", isCorrect: true, exp: "✅ Правильна відповідь. Депресія ST при фізичному навантаженні — класична ознака стабільної стенокардії.", img: { cap: "Схема: атеросклеротична бляшка у коронарній артерії", url: "посилання_на_картинку.jpg" } },
+      { letter: 'C', text: "Перикардит", isCorrect: false, exp: "❌ Дифузний підйом ST у формі сідла. Біль залежить від положення тіла.", img: { cap: "ЕКГ при перикардиті: підйом ST у формі сідла", url: "інше_посилання.jpg"} },
+      { letter: 'D', text: "Тромбоемболія легеневої артерії", isCorrect: false, exp: "❌ ТЕЛА: раптова задишка, синусова тахікардія, патерн S1Q3T3 на ЕКГ." },
+      { letter: 'E', text: "Розшарування аорти", isCorrect: false, exp: "❌ Рвучий біль у спину, різниця АТ між руками." }
+    ]
+  },
+  // ... інші питання
+];
+
+// 2. ЗМІННІ ДЛЯ КОНТРОЛЮ
+let currentIdx = 0;
+let score = 0;
+let answered = false;
+let timerSec = 60;
+let timerInt;
+
+// 3. ФУНКЦІЯ: ЗІБРАТИ ПИТАННЯ І ПОКАЗАТИ НА ЕКРАНІ
+function loadQuestion() {
+  answered = false;
+  const q = quizData[currentIdx];
+
+  // Оновлюємо лічильники вгорі
+  const total = quizData.length;
+  document.querySelector('.tb-sub').textContent = `${q.subject} · Питання ${currentIdx + 1} з ${total}`;
+  document.querySelector('.prog-txt').textContent = `${currentIdx + 1} / ${total}`;
+  document.getElementById('progBar').style.width = `${((currentIdx + 1) / total) * 100}%`;
+
+  // Вставляємо текст у наші "дирки"
+  document.getElementById('qSubject').textContent = q.subject;
+  document.getElementById('qText').innerHTML = q.text; // innerHTML дозволить підсвітити <span class="kw">
+
+  // Ховаємо High Yield від попереднього питання
+  document.getElementById('hy').classList.remove('show');
+
+  // Малюємо кнопки відповідей
+  const container = document.getElementById('optsContainer');
+  container.innerHTML = ''; // Чистимо старі кнопки
+
+  q.options.forEach((opt, idx) => {
+    const div = document.createElement('div');
+    div.className = 'opt';
+
+    // Перевіряємо, чи є картинка, і створюємо для неї кнопку
+    let imgBtnHtml = '';
+    if (opt.img) {
+      imgBtnHtml = `<div class="opt-img-btn" onclick="event.stopPropagation();showImg('${opt.img.cap}')">📷 ${opt.img.cap.split(':')[0]}</div>`;
+    }
+
+    div.innerHTML = `
+      <div class="opt-head" onclick="handleAnswer(${idx})">
+        <div class="opt-letter">${opt.letter}</div>
+        <div class="opt-text">${opt.text}</div>
+        <div class="opt-arr">›</div>
+      </div>
+      <div class="opt-exp">
+        ${opt.exp}
+        ${imgBtnHtml}
+      </div>
+    `;
+    container.appendChild(div);
+  });
+
+  // Скидаємо головну кнопку і таймер
+  const mainBtn = document.getElementById('mainBtn');
+  mainBtn.disabled = true;
+  mainBtn.className = 'btn-main';
+  mainBtn.textContent = 'Оберіть відповідь';
+  document.getElementById('hintText').textContent = '↓ Оберіть відповідь';
+
+  startTimer();
+}
+
+// 4. ФУНКЦІЯ: ОБРОБКА ВІДПОВІДІ
+function handleAnswer(selectedIdx) {
+  if(answered) return; // Захист від подвійного кліку
+  answered = true;
+  clearInterval(timerInt); // Зупиняємо час
+
+  const q = quizData[currentIdx];
+  const allOptDivs = document.querySelectorAll('.opt');
+
+  // Перевіряємо чи правильно і розфарбовуємо кнопки
+  if(q.options[selectedIdx].isCorrect) score++;
+
+  q.options.forEach((opt, idx) => {
+    const div = allOptDivs[idx];
+    div.classList.add('answered'); // Робить курсор звичайним, показує стрілочку
+
+    if(opt.isCorrect) {
+      div.classList.add('correct');
+    } else if (idx === selectedIdx) {
+      div.classList.add('wrong');
+    }
+
+    // Дозволяємо відкривати/закривати пояснення кліком
+    div.onclick = () => div.classList.toggle('open');
+  });
+
+  // Автоматично відкриваємо пояснення того варіанту, на який клікнули
+  allOptDivs[selectedIdx].classList.add('open');
+  // Якщо помилились - відкриваємо ще й пояснення правильного
+  if(!q.options[selectedIdx].isCorrect) {
+    const correctIdx = q.options.findIndex(o => o.isCorrect);
+    allOptDivs[correctIdx].classList.add('open');
+  }
+
+  // Наповнюємо і показуємо High Yield (через півсекунди для плавності)
+  const correctText = q.options.find(o => o.isCorrect).text;
+  document.getElementById('hyCorrectBox').innerHTML = `<b>Правильна відповідь:</b> ${correctText}`;
+  // Будуємо правильну структуру High Yield з підзаголовком і кнопкою
+  let hyHtml = '';
+
+  if (q.highYield.sectionTitle) {
+    hyHtml += `<div class="hy-section"><div class="hy-section-title">${q.highYield.sectionTitle}</div>`;
+  }
+
+  hyHtml += `<div class="hy-text">${q.highYield.content}</div>`;
+
+  if (q.highYield.sectionTitle) {
+     hyHtml += `</div>`;
+  }
+
+  if (q.highYield.takeaway) {
+    hyHtml += `
+      <div class="hy-takeaway">
+        <div class="hy-pin">📌</div>
+        <div class="hy-takeaway-txt">${q.highYield.takeaway}</div>
+      </div>
+    `;
+  }
+
+  document.getElementById('hyContentContainer').innerHTML = hyHtml;
+
+  setTimeout(() => {
+    document.getElementById('hy').classList.add('show');
+    document.querySelector('.hy').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  }, 500);
+
+  // Запалюємо Keywords (ефект друкарської машинки)
+  document.querySelectorAll('.kw').forEach((el, i) => {
+    setTimeout(() => el.classList.add('lit'), 200 + (i * 300));
+  });
+
+  document.getElementById('hintText').textContent = 'Натисни на варіант щоб згорнути/розгорнути пояснення';
+
+  // Активуємо кнопку "Далі"
+  const mainBtn = document.getElementById('mainBtn');
+  mainBtn.disabled = false;
+  mainBtn.classList.add('success');
+  mainBtn.textContent = 'Наступне питання →';
+}
+
+// 5. ФУНКЦІЯ: ПЕРЕХІД ДАЛІ АБО НА РЕЗУЛЬТАТИ
+function nextQuestion() {
+  currentIdx++;
+  if(currentIdx < quizData.length) {
+    loadQuestion(); // Завантажуємо наступне питання
+  } else {
+    // Тест закінчився, переходимо на екран результатів
+    window.location.href = 'test-end.html';
+  }
+}
+
+// 6. ТАЙМЕР ТА МОДАЛКИ (Пауза/Вихід)
+function startTimer() {
+  timerSec = 60;
+  document.getElementById('timer').textContent = "1:00";
+  document.getElementById('timer').classList.remove('danger');
+  timerInt = setInterval(() => {
+    timerSec--;
+    let m = Math.floor(timerSec/60);
+    let s = timerSec%60;
+    document.getElementById('timer').textContent = `${m}:${s<10?'0':''}${s}`;
+    if(timerSec < 10) document.getElementById('timer').classList.add('danger');
+    if(timerSec <= 0) {
+      clearInterval(timerInt);
+      document.getElementById('hintText').textContent = '⏱ Час вийшов!';
+      // Якщо час вийшов, показуємо правильну відповідь, але бал не додаємо
+      const correctIdx = quizData[currentIdx].options.findIndex(o => o.isCorrect);
+      handleAnswer(correctIdx);
+      if(score > 0) score--; // забираємо бал бо він автоматично нарахувався в функції
+    }
+  }, 1000);
+}
+
+function openPause() { if(!answered) { document.getElementById('pauseModal').classList.add('show'); clearInterval(timerInt); } }
+function closePause() {
+  document.getElementById('pauseModal').classList.remove('show');
+  // Відновлюємо таймер
+  timerInt = setInterval(() => {
+    timerSec--;
+    let m = Math.floor(timerSec/60);
+    let s = timerSec%60;
+    document.getElementById('timer').textContent = `${m}:${s<10?'0':''}${s}`;
+    if(timerSec < 10) document.getElementById('timer').classList.add('danger');
+    if(timerSec <= 0) { clearInterval(timerInt); handleAnswer(quizData[currentIdx].options.findIndex(o => o.isCorrect)); if(score>0) score--; }
+  }, 1000);
+}
+function openQuit() { document.getElementById('pauseModal').classList.remove('show'); document.getElementById('quitModal').classList.add('show'); }
+function closeQuit() { document.getElementById('quitModal').classList.remove('show'); }
+function confirmQuit() { window.location.href = 'test-end.html'; }
+function showImg(cap) { document.getElementById('ovCap').textContent = cap; document.getElementById('overlay').classList.add('show'); }
+function closeImg() { document.getElementById('overlay').classList.remove('show'); }
+
+// Запускаємо перше питання при старті сторінки!
+loadQuestion();
+</script>
+
+</body>
+</html>

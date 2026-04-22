@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Головна — КРОК 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:#0e0e0e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden;}
+body{padding-bottom:80px;}
+
+.header{padding:20px 18px 14px;}
+.h-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
+.h-title{font-size:26px;font-weight:700;color:#fff;letter-spacing:-0.5px;}
+.h-sub{font-size:13px;color:#666;margin-top:2px;}
+.badge-access{background:rgba(39,174,96,0.1);border:0.5px solid rgba(39,174,96,0.25);color:#27AE60;font-size:11px;padding:6px 12px;border-radius:100px;text-align:center;line-height:1.3;}
+.badge-access b{display:block;font-weight:500;}
+.badge-access span{font-size:9px;opacity:0.75;}
+
+.container{padding:0 16px;}
+
+/* Hero main button */
+.hero-btn{
+  width:100%;
+  padding:22px 20px;
+  border-radius:20px;
+  background:linear-gradient(135deg,#FF3333 0%,#C0392B 100%);
+  color:#fff;
+  border:none;
+  cursor:pointer;
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  box-shadow:0 6px 24px rgba(255,51,51,0.3);
+  transition:transform 0.1s;
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:0.3px;
+}
+.hero-btn:active{transform:scale(0.98);}
+.hero-btn .icon{font-size:20px;}
+
+/* Review card (spaced repetition) */
+.review-card{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:22px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  cursor:pointer;
+  transition:border-color 0.2s;
+}
+.review-card:active{border-color:#333;}
+.review-icon-wrap{
+  width:46px;
+  height:46px;
+  border-radius:12px;
+  background:rgba(244,166,42,0.12);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  flex-shrink:0;
+}
+.review-info{flex:1;min-width:0;}
+.review-title{font-size:14px;font-weight:600;color:#eee;margin-bottom:2px;}
+.review-sub{font-size:11px;color:#666;}
+.review-count{
+  background:#FF3333;
+  color:#fff;
+  font-size:13px;
+  font-weight:700;
+  padding:4px 10px;
+  border-radius:100px;
+  min-width:32px;
+  text-align:center;
+}
+
+/* Stats mini */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px;}
+.stat{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:14px;
+  padding:14px;
+}
+.stat-icon{font-size:16px;margin-bottom:6px;}
+.stat-lbl{font-size:10px;color:#666;letter-spacing:0.3px;margin-bottom:4px;}
+.stat-val{font-size:22px;font-weight:700;color:#fff;}
+.stat-sub{font-size:11px;color:#888;margin-top:2px;}
+.stat.streak .stat-icon{color:#FF8833;}
+.stat.rank .stat-icon{color:#F4D03F;}
+
+/* Section title */
+.sec-title{font-size:13px;font-weight:600;color:#eee;margin:4px 2px 10px;letter-spacing:0.2px;}
+
+/* Two-folder grid */
+.folders-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.folder{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:16px;
+  padding:18px 14px 16px;
+  cursor:pointer;
+  transition:all 0.2s;
+  position:relative;
+  overflow:hidden;
+}
+.folder:active{transform:scale(0.98);border-color:#333;}
+.folder.booklets{background:linear-gradient(135deg,#2a1414 0%,#1a1a1a 100%);border-color:#3a1e1e;}
+.folder.lessons{background:linear-gradient(135deg,#14222a 0%,#1a1a1a 100%);border-color:#1e3040;}
+.folder-icon{font-size:32px;margin-bottom:10px;}
+.folder-name{font-size:15px;font-weight:600;color:#eee;margin-bottom:4px;}
+.folder-meta{font-size:11px;color:#888;line-height:1.4;}
+.folder-arrow{
+  position:absolute;
+  top:16px;
+  right:14px;
+  font-size:16px;
+  color:#444;
+}
+
+/* Bottom nav */
+.nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:0.5px solid #1e1e1e;
+  padding:10px 0 18px;
+  display:flex;
+  z-index:100;
+}
+.nav-item{flex:1;text-align:center;cursor:pointer;padding:2px 0;}
+.nav-icon{font-size:20px;margin-bottom:3px;opacity:0.4;}
+.nav-lbl{font-size:10px;color:#555;font-weight:500;}
+.nav-item.active .nav-icon{opacity:1;}
+.nav-item.active .nav-lbl{color:#fff;}
+
+/* Screens */
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* Top bar with back */
+.topbar{
+  padding:18px 16px 10px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  position:sticky;
+  top:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  z-index:50;
+  border-bottom:0.5px solid transparent;
+  transition:border-color 0.2s;
+}
+.back-btn{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  color:#ddd;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.back-btn:active{background:#252525;}
+.top-info{flex:1;min-width:0;}
+.top-title{font-size:17px;font-weight:600;color:#fff;}
+.top-sub{font-size:11px;color:#666;margin-top:1px;}
+
+/* List card (reusable) */
+.list-card{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:14px;
+  padding:14px 16px;
+  margin-bottom:8px;
+  cursor:pointer;
+  transition:border-color 0.2s;
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.list-card:active{border-color:#333;}
+.lc-icon{
+  width:40px;
+  height:40px;
+  border-radius:11px;
+  background:rgba(255,51,51,0.08);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:17px;
+  flex-shrink:0;
+}
+.lc-icon.year{background:rgba(127,119,221,0.12);}
+.lc-info{flex:1;min-width:0;}
+.lc-name{font-size:14px;font-weight:600;color:#eee;margin-bottom:3px;}
+.lc-meta{font-size:11px;color:#666;display:flex;align-items:center;gap:6px;}
+.lc-dot{width:3px;height:3px;border-radius:50%;background:#333;flex-shrink:0;}
+.lc-arrow{font-size:15px;color:#444;}
+.lc-pct{font-size:13px;font-weight:600;margin-right:8px;}
+.lc-pct.green{color:#27AE60;}
+.lc-pct.yellow{color:#F4A62A;}
+.lc-pct.red{color:#FF3333;}
+
+/* Lesson detail screen */
+.lesson-hero{
+  background:linear-gradient(135deg,#2a1414 0%,#1a0e0e 100%);
+  border:1px solid #3a1e1e;
+  border-radius:20px;
+  padding:18px;
+  margin-bottom:14px;
+  position:relative;
+  overflow:hidden;
+}
+.lesson-hero::before{
+  content:'';
+  position:absolute;
+  top:-40px;
+  right:-40px;
+  width:140px;
+  height:140px;
+  background:radial-gradient(circle,rgba(255,51,51,0.15) 0%,transparent 70%);
+  pointer-events:none;
+}
+.lh-lbl{font-size:10px;color:rgba(255,100,100,0.7);letter-spacing:0.5px;font-weight:500;margin-bottom:4px;}
+.lh-name{font-size:20px;font-weight:700;color:#fff;margin-bottom:12px;}
+.lh-stats{display:flex;gap:16px;}
+.lh-stat{display:flex;flex-direction:column;}
+.lh-stat-val{font-size:18px;font-weight:700;color:#fff;}
+.lh-stat-lbl{font-size:10px;color:#888;margin-top:2px;}
+
+.action-btn{
+  width:100%;
+  padding:16px;
+  border-radius:14px;
+  color:#fff;
+  font-size:15px;
+  font-weight:600;
+  border:none;
+  cursor:pointer;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  transition:transform 0.1s;
+}
+.action-btn:active{transform:scale(0.98);}
+.action-btn.primary{background:linear-gradient(135deg,#FF3333 0%,#C0392B 100%);box-shadow:0 4px 16px rgba(255,51,51,0.25);}
+.action-btn.secondary{background:#1a1a1a;border:0.5px solid #2a2a2a;color:#ddd;}
+.action-btn.secondary:disabled{opacity:0.4;cursor:not-allowed;}
+
+.ab-icon{
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  flex-shrink:0;
+}
+.action-btn.primary .ab-icon{background:rgba(255,255,255,0.15);}
+.action-btn.secondary .ab-icon{background:#252525;}
+.ab-text{flex:1;text-align:left;}
+.ab-title{font-size:14px;font-weight:600;margin-bottom:2px;}
+.ab-sub{font-size:11px;opacity:0.75;font-weight:400;}
+.ab-arrow{font-size:16px;opacity:0.5;}
+
+@media (min-width:500px){
+  body{max-width:420px;margin:0 auto;border-left:1px solid #1e1e1e;border-right:1px solid #1e1e1e;min-height:100vh;}
+  .nav{max-width:420px;margin:0 auto;}
+  .topbar{max-width:420px;}
+}
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: HOME -->
+<div class="screen active" id="s-home">
+  <div class="header">
+    <div class="h-top">
+      <div>
+        <div class="h-title">Привіт, лікарю 👋</div>
+        <div class="h-sub">Продовжуй навчання</div>
+      </div>
+      <div class="badge-access">
+        <b>Повний доступ</b>
+        <span>до 20.05.2026</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+
+    <button class="hero-btn" onclick="window.location.href='test-preview.html'">
+      <span class="icon">🚀</span>
+      <span>ПОЧАТИ ТРЕНУВАННЯ</span>
+    </button>
+
+    <div class="review-card" onclick="alert('Запускаю 35 питань на повторення')">
+      <div class="review-icon-wrap">🧠</div>
+      <div class="review-info">
+        <div class="review-title">Повторення забутого</div>
+        <div class="review-sub">Інтервальне повторення</div>
+      </div>
+      <div class="review-count">35</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat streak">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-lbl">СЕРІЯ ДНІВ</div>
+        <div class="stat-val">12</div>
+        <div class="stat-sub">Продовжуй у тому ж дусі!</div>
+      </div>
+      <div class="stat rank">
+        <div class="stat-icon">🏆</div>
+        <div class="stat-lbl">ТВІЙ РЕЙТИНГ</div>
+        <div class="stat-val">№45</div>
+        <div class="stat-sub">Серед усіх студентів</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="nav">
+    <div class="nav-item" onclick="window.location.href='home-flow.html'"><div class="nav-icon">🏠</div><div class="nav-lbl">Головна</div></div>
+    <div class="nav-item" onclick="window.location.href='saved.html'"><div class="nav-icon">📌</div><div class="nav-lbl">Збережені</div></div>
+    <div class="nav-item" onclick="window.location.href='analytics.html'"><div class="nav-icon">📊</div><div class="nav-lbl">Аналітика</div></div>
+  </div>
+</div>
+
+<!-- SCREEN 2: PICKER (Booklets / Lessons) -->
+<div class="screen" id="s-picker">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-home')">‹</div>
+    <div class="top-info">
+      <div class="top-title">Обери напрям</div>
+      <div class="top-sub">Куди хочеш рухатися?</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="folders-grid" style="margin-top:4px;">
+      <div class="folder booklets" onclick="go('s-booklets')">
+        <div class="folder-arrow">›</div>
+        <div class="folder-icon">📘</div>
+        <div class="folder-name">Буклети</div>
+        <div class="folder-meta">Збірники з КРОК<br>2019–2024</div>
+      </div>
+      <div class="folder lessons" onclick="go('s-years')">
+        <div class="folder-arrow">›</div>
+        <div class="folder-icon">📚</div>
+        <div class="folder-name">Заняття</div>
+        <div class="folder-meta">Поточна<br>підготовка</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 3: BOOKLETS LIST -->
+<div class="screen" id="s-booklets">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-picker')">‹</div>
+    <div class="top-info">
+      <div class="top-title">📘 Буклети</div>
+      <div class="top-sub">6 буклетів</div>
+    </div>
+  </div>
+
+  <div class="container" style="padding-top:8px;">
+    <div class="list-card" onclick="go('s-lesson')">
+      <div class="lc-icon">📕</div>
+      <div class="lc-info">
+        <div class="lc-name">КРОК 1 — 2024</div>
+        <div class="lc-meta"><span>200 питань</span><div class="lc-dot"></div><span>пройдено</span></div>
+      </div>
+      <div class="lc-pct green">82%</div>
+      <div class="lc-arrow">›</div>
+    </div>
+    <div class="list-card" onclick="go('s-lesson')">
+      <div class="lc-icon">📕</div>
+      <div class="lc-info">
+        <div class="lc-name">КРОК 1 — 2023</div>
+        <div class="lc-meta"><span>200 питань</span><div class="lc-dot"></div><span>пройдено</span></div>
+      </div>
+      <div class="lc-pct yellow">68%</div>
+      <div class="lc-arrow">›</div>
+    </div>
+    <div class="list-card" onclick="go('s-lesson')">
+      <div class="lc-icon">📕</div>
+      <div class="lc-info">
+        <div class="lc-name">КРОК 1 — 2022</div>
+        <div class="lc-meta"><span>200 питань</span><div class="lc-dot"></div><span>не пройдено</span></div>
+      </div>
+      <div class="lc-arrow">›</div>
+    </div>
+    <div class="list-card" onclick="go('s-lesson')">
+      <div class="lc-icon">📕</div>
+      <div class="lc-info">
+        <div class="lc-name">КРОК 1 — 2021</div>
+        <div class="lc-meta"><span>195 питань</span></div>
+      </div>
+      <div class="lc-arrow">›</div>
+    </div>
+    <div class="list-card" onclick="go('s-lesson')">
+      <div class="lc-icon">📕</div>
+      <div class="lc-info">
+        <div class="lc-name">КРОК 1 — 2020</div>
+        <div class="lc-meta"><span>200 питань</span></div>
+      </div>
+      <div class="lc-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 4: YEARS (for Lessons) -->
+<div class="screen" id="s-years">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-picker')">‹</div>
+    <div class="top-info">
+      <div class="top-title">📚 Заняття</div>
+      <div class="top-sub">Обери рік навчання</div>
+    </div>
+  </div>
+
+  <div class="container" style="padding-top:8px;">
+    <div class="list-card" onclick="go('s-lessons')">
+      <div class="lc-icon year">📅</div>
+      <div class="lc-info">
+        <div class="lc-name">2024 / 2025</div>
+        <div class="lc-meta"><span>18 занять</span><div class="lc-dot"></div><span>активний</span></div>
+      </div>
+      <div class="lc-arrow">›</div>
+    </div>
+    <div class="list-card" onclick="go('s-lessons')">
+      <div class="lc-icon year">📅</div>
+      <div class="lc-info">
+        <div class="lc-name">2023 / 2024</div>
+        <div class="lc-meta"><span>22 заняття</span></div>
+      </div>
+      <div class="lc-arrow">›</div>
+    </div>
+    <div class="list-card" onclick="go('s-lessons')">
+      <div class="lc-icon year">📅</div>
+      <div class="lc-info">
+        <div class="lc-name">2022 / 2023</div>
+        <div class="lc-meta"><span>20 занять</span></div>
+      </div>
+      <div class="lc-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 5: LESSONS LIST -->
+<div class="screen" id="s-lessons">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-years')">‹</div>
+    <div class="top-info">
+      <div class="top-title">2024 / 2025</div>
+      <div class="top-sub">18 занять</div>
+    </div>
+  </div>
+
+  <div class="container" style="padding-top:8px;">
+    <div class="list-card" onclick="go('s-lesson')">
+      <div class="lc-icon">🫀</div>
+      <div class="lc-info">
+        <div class="lc-name">Заняття 1 — ІХС</div>
+        <div class="lc-meta"><span>25 питань</span><div class="lc-dot"></div><span>Кардіологія</span></div>
+      </div>
+      <div class="lc-pct green">88%</div>
+      <div class="lc-arrow">›</div>
+    </div>
+    <div class="list-card" onclick="go('s-lesson')">
+      <div class="lc-icon">🫀</div>
+      <div class="lc-info">
+        <div class="lc-name">Заняття 2 — Аритмії</div>
+        <div class="lc-meta"><span>30 питань</span><div class="lc-dot"></div><span>Кардіологія</span></div>
+      </div>
+      <div class="lc-pct red">42%</div>
+      <div class="lc-arrow">›</div>
+    </div>
+    <div class="list-card" onclick="go('s-lesson')">
+      <div class="lc-icon">🫀</div>
+      <div class="lc-info">
+        <div class="lc-name">Заняття 3 — СН</div>
+        <div class="lc-meta"><span>20 питань</span><div class="lc-dot"></div><span>Кардіологія</span></div>
+      </div>
+      <div class="lc-pct yellow">68%</div>
+      <div class="lc-arrow">›</div>
+    </div>
+    <div class="list-card" onclick="go('s-lesson')">
+      <div class="lc-icon">🧠</div>
+      <div class="lc-info">
+        <div class="lc-name">Заняття 4 — Інсульт</div>
+        <div class="lc-meta"><span>28 питань</span><div class="lc-dot"></div><span>Неврологія</span></div>
+      </div>
+      <div class="lc-arrow">›</div>
+    </div>
+    <div class="list-card" onclick="go('s-lesson')">
+      <div class="lc-icon">🧠</div>
+      <div class="lc-info">
+        <div class="lc-name">Заняття 5 — Епілепсія</div>
+        <div class="lc-meta"><span>22 питання</span><div class="lc-dot"></div><span>Неврологія</span></div>
+      </div>
+      <div class="lc-arrow">›</div>
+    </div>
+    <div class="list-card" onclick="go('s-lesson')">
+      <div class="lc-icon">🫁</div>
+      <div class="lc-info">
+        <div class="lc-name">Заняття 6 — Астма</div>
+        <div class="lc-meta"><span>18 питань</span><div class="lc-dot"></div><span>Пульмонологія</span></div>
+      </div>
+      <div class="lc-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 6: LESSON DETAIL -->
+<div class="screen" id="s-lesson">
+  <div class="topbar">
+    <div class="back-btn" onclick="go('s-lessons')">‹</div>
+    <div class="top-info">
+      <div class="top-title">Заняття 2 — Аритмії</div>
+      <div class="top-sub">Кардіологія · 30 питань</div>
+    </div>
+  </div>
+
+  <div class="container" style="padding-top:8px;">
+
+    <div class="lesson-hero">
+      <div class="lh-lbl">МИНУЛИЙ РЕЗУЛЬТАТ</div>
+      <div class="lh-name">13 з 30</div>
+      <div class="lh-stats">
+        <div class="lh-stat">
+          <div class="lh-stat-val" style="color:#FF3333;">17</div>
+          <div class="lh-stat-lbl">ПОМИЛОК</div>
+        </div>
+        <div class="lh-stat">
+          <div class="lh-stat-val" style="color:#27AE60;">13</div>
+          <div class="lh-stat-lbl">ПРАВИЛЬНО</div>
+        </div>
+        <div class="lh-stat">
+          <div class="lh-stat-val">42%</div>
+          <div class="lh-stat-lbl">ТОЧНІСТЬ</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="action-btn primary" onclick="alert('Запускаю повний тест: 30 питань')">
+      <div class="ab-icon">🚀</div>
+      <div class="ab-text">
+        <div class="ab-title">Пройти весь тест</div>
+        <div class="ab-sub">Усі 30 питань</div>
+      </div>
+      <div class="ab-arrow">›</div>
+    </button>
+
+    <button class="action-btn secondary" onclick="alert('Запускаю роботу над помилками: 17 питань')">
+      <div class="ab-icon">⚠️</div>
+      <div class="ab-text">
+        <div class="ab-title">Мої помилки</div>
+        <div class="ab-sub">17 питань з минулого разу</div>
+      </div>
+      <div class="ab-arrow">›</div>
+    </button>
+
+  </div>
+</div>
+
+<script>
+function go(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+</script>
+
+</body>
+</html>

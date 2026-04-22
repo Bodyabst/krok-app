@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Список збережених — КРОК 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:#0e0e0e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden;}
+body{padding-bottom:30px;}
+
+/* Top bar with back */
+.topbar{
+  padding:18px 16px 10px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  position:sticky;
+  top:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  z-index:50;
+  border-bottom:0.5px solid transparent;
+  transition:border-color 0.2s;
+}
+.topbar.scrolled{border-bottom-color:#1e1e1e;}
+.back-btn{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  color:#ddd;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.back-btn:active{background:#252525;}
+.top-info{flex:1;}
+.top-title{font-size:17px;font-weight:600;color:#fff;}
+.top-sub{font-size:11px;color:#666;margin-top:1px;}
+
+/* Filter chips */
+.filter-row{
+  padding:12px 16px;
+  display:flex;
+  gap:7px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+.filter-row::-webkit-scrollbar{display:none;}
+.chip{
+  padding:7px 14px;
+  border-radius:100px;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  color:#888;
+  font-size:12px;
+  font-weight:500;
+  cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
+  transition:all 0.15s;
+}
+.chip:active{transform:scale(0.96);}
+.chip.on{
+  background:rgba(255,51,51,0.12);
+  border-color:#FF3333;
+  color:#FF3333;
+}
+.chip .count{font-size:10px;opacity:0.7;margin-left:4px;}
+
+/* Sort row */
+.sort-row{
+  padding:4px 16px 10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.sort-total{font-size:12px;color:#666;}
+.sort-btn{
+  font-size:12px;
+  color:#888;
+  background:none;
+  border:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+
+/* Question cards */
+.list{padding:0 16px;}
+.q-card{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:14px;
+  padding:13px 14px;
+  margin-bottom:8px;
+  cursor:pointer;
+  transition:border-color 0.2s;
+}
+.q-card:active{border-color:#333;}
+.q-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.q-tags{display:flex;gap:5px;align-items:center;flex-wrap:wrap;}
+.q-tag{font-size:10px;padding:2px 8px;border-radius:20px;background:#252525;color:#999;font-weight:500;}
+.q-tag.new{background:rgba(255,51,51,0.12);color:#FF3333;}
+.q-tag.done{background:rgba(39,174,96,0.12);color:#27AE60;}
+.q-date{font-size:10px;color:#555;flex-shrink:0;}
+.q-text{font-size:13px;color:#ccc;line-height:1.55;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.q-foot{display:flex;align-items:center;justify-content:space-between;}
+.q-subject{font-size:11px;color:#666;display:flex;align-items:center;gap:5px;}
+.q-arr{font-size:14px;color:#444;}
+
+.empty{
+  text-align:center;
+  padding:60px 20px;
+  color:#555;
+  font-size:13px;
+}
+.empty-icon{font-size:40px;margin-bottom:10px;opacity:0.5;}
+
+@media (min-width:500px){
+  body{max-width:420px;margin:0 auto;border-left:1px solid #1e1e1e;border-right:1px solid #1e1e1e;min-height:100vh;}
+  .topbar{max-width:420px;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar">
+  <div class="back-btn" onclick="goBack()">‹</div>
+  <div class="top-info">
+    <div class="top-title">Збережені питання</div>
+    <div class="top-sub"><span id="visibleCount">24</span> питань</div>
+  </div>
+</div>
+
+<div class="filter-row">
+  <div class="chip on" data-filter="all" onclick="filterBy(this)">Усі <span class="count">24</span></div>
+  <div class="chip" data-filter="Кардіологія" onclick="filterBy(this)">🫀 Кардіологія <span class="count">8</span></div>
+  <div class="chip" data-filter="Неврологія" onclick="filterBy(this)">🧠 Неврологія <span class="count">5</span></div>
+  <div class="chip" data-filter="Пульмонологія" onclick="filterBy(this)">🫁 Пульмонологія <span class="count">4</span></div>
+  <div class="chip" data-filter="Ендокринологія" onclick="filterBy(this)">💊 Ендокринологія <span class="count">4</span></div>
+  <div class="chip" data-filter="Нефрологія" onclick="filterBy(this)">🧪 Нефрологія <span class="count">3</span></div>
+</div>
+
+<div class="sort-row">
+  <div class="sort-total">Показано: <span id="shownText">усі</span></div>
+  <button class="sort-btn">Нові спершу ▾</button>
+</div>
+
+<div class="list" id="list">
+
+  <div class="q-card" data-subject="Кардіологія">
+    <div class="q-head">
+      <div class="q-tags">
+        <span class="q-tag">Кардіологія</span>
+        <span class="q-tag new">Не пройдено</span>
+      </div>
+      <div class="q-date">2 дні тому</div>
+    </div>
+    <div class="q-text">Хворий 58 р., біль за грудиною при навантаженні. ЕКГ: депресія ST у V4–V6. Який механізм болю?</div>
+    <div class="q-foot">
+      <div class="q-subject">🫀 Аритмії</div>
+      <div class="q-arr">›</div>
+    </div>
+  </div>
+
+  <div class="q-card" data-subject="Кардіологія">
+    <div class="q-head">
+      <div class="q-tags">
+        <span class="q-tag">Кардіологія</span>
+        <span class="q-tag new">Не пройдено</span>
+      </div>
+      <div class="q-date">3 дні тому</div>
+    </div>
+    <div class="q-text">У пацієнта з ХСН виявлено фракцію викиду 35%. Який препарат першої лінії покращує прогноз?</div>
+    <div class="q-foot">
+      <div class="q-subject">💊 ХСН</div>
+      <div class="q-arr">›</div>
+    </div>
+  </div>
+
+  <div class="q-card" data-subject="Ендокринологія">
+    <div class="q-head">
+      <div class="q-tags">
+        <span class="q-tag">Ендокринологія</span>
+        <span class="q-tag done">Пройдено</span>
+      </div>
+      <div class="q-date">5 днів тому</div>
+    </div>
+    <div class="q-text">Пацієнтка 45 р. з ЦД 2 типу, HbA1c 9.2%. Який препарат додати до метформіну першим?</div>
+    <div class="q-foot">
+      <div class="q-subject">💊 ЦД 2 типу</div>
+      <div class="q-arr">›</div>
+    </div>
+  </div>
+
+  <div class="q-card" data-subject="Пульмонологія">
+    <div class="q-head">
+      <div class="q-tags">
+        <span class="q-tag">Пульмонологія</span>
+        <span class="q-tag new">Не пройдено</span>
+      </div>
+      <div class="q-date">тиждень тому</div>
+    </div>
+    <div class="q-text">Хвора 32 р., задишка при навантаженні, нічний кашель. FEV1 65%. Який найбільш ймовірний діагноз?</div>
+    <div class="q-foot">
+      <div class="q-subject">🫁 Астма</div>
+      <div class="q-arr">›</div>
+    </div>
+  </div>
+
+  <div class="q-card" data-subject="Неврологія">
+    <div class="q-head">
+      <div class="q-tags">
+        <span class="q-tag">Неврологія</span>
+        <span class="q-tag new">Не пройдено</span>
+      </div>
+      <div class="q-date">тиждень тому</div>
+    </div>
+    <div class="q-text">Пацієнт 67 р. з раптовою геміплегією справа. КТ: гіподенсна зона у басейні СМА. Яка тактика першої години?</div>
+    <div class="q-foot">
+      <div class="q-subject">🧠 Інсульт</div>
+      <div class="q-arr">›</div>
+    </div>
+  </div>
+
+  <div class="q-card" data-subject="Нефрологія">
+    <div class="q-head">
+      <div class="q-tags">
+        <span class="q-tag">Нефрологія</span>
+        <span class="q-tag new">Не пройдено</span>
+      </div>
+      <div class="q-date">10 днів тому</div>
+    </div>
+    <div class="q-text">Хворий з олігурією, набряками, підвищеним креатиніном 4.2 мг/дл. Який найбільш ймовірний механізм?</div>
+    <div class="q-foot">
+      <div class="q-subject">🧪 ГНН</div>
+      <div class="q-arr">›</div>
+    </div>
+  </div>
+
+  <div class="q-card" data-subject="Кардіологія">
+    <div class="q-head">
+      <div class="q-tags">
+        <span class="q-tag">Кардіологія</span>
+        <span class="q-tag done">Пройдено</span>
+      </div>
+      <div class="q-date">12 днів тому</div>
+    </div>
+    <div class="q-text">Чоловік 62 р., раптовий біль у грудях, ST-елевація у II, III, aVF. Яка артерія імовірно уражена?</div>
+    <div class="q-foot">
+      <div class="q-subject">🫀 ІМ</div>
+      <div class="q-arr">›</div>
+    </div>
+  </div>
+
+  <div class="q-card" data-subject="Неврологія">
+    <div class="q-head">
+      <div class="q-tags">
+        <span class="q-tag">Неврологія</span>
+        <span class="q-tag new">Не пройдено</span>
+      </div>
+      <div class="q-date">2 тижні тому</div>
+    </div>
+    <div class="q-text">Хлопчик 8 р., короткочасні епізоди "відсутності" з закочуванням очей. ЕЕГ: піки-хвилі 3 Гц. Діагноз?</div>
+    <div class="q-foot">
+      <div class="q-subject">🧠 Епілепсія</div>
+      <div class="q-arr">›</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var subjectCounts={
+  'all':24,
+  'Кардіологія':8,
+  'Неврологія':5,
+  'Пульмонологія':4,
+  'Ендокринологія':4,
+  'Нефрологія':3
+};
+
+function filterBy(el){
+  var f=el.getAttribute('data-filter');
+  document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on');});
+  el.classList.add('on');
+
+  var cards=document.querySelectorAll('.q-card');
+  var visible=0;
+  cards.forEach(function(c){
+    if(f==='all'||c.getAttribute('data-subject')===f){
+      c.style.display='block';
+      visible++;
+    } else {
+      c.style.display='none';
+    }
+  });
+
+  document.getElementById('visibleCount').textContent=subjectCounts[f]||visible;
+  document.getElementById('shownText').textContent=f==='all'?'усі':f;
+}
+
+window.addEventListener('scroll',function(){
+  var tb=document.getElementById('topbar');
+  if(window.scrollY>10) tb.classList.add('scrolled');
+  else tb.classList.remove('scrolled');
+});
+
+function goBack(){
+  window.location.href='saved.html';
+}
+
+document.querySelectorAll('.q-card').forEach(function(c){
+  c.addEventListener('click',function(){
+   window.location.href = 'question-view.html';
+  });
+});
+</script>
+
+</body>
+</html>

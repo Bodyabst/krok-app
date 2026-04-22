@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КРОК 1 — Усі прототипи</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:#0e0e0e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Roboto,sans-serif;min-height:100vh;}
+
+.header{padding:30px 20px 20px;text-align:center;}
+.h-title{font-size:32px;font-weight:800;color:#fff;letter-spacing:-0.8px;margin-bottom:6px;background:linear-gradient(135deg,#FF3333,#C0392B);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.h-sub{font-size:14px;color:#666;}
+
+.container{max-width:1400px;margin:0 auto;padding:20px;}
+
+.section-title{
+  font-size:14px;
+  font-weight:600;
+  color:#888;
+  letter-spacing:0.5px;
+  text-transform:uppercase;
+  margin:24px 8px 12px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:14px;
+}
+
+.card{
+  background:#1a1a1a;
+  border:1px solid #262626;
+  border-radius:18px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:all 0.2s;
+  display:flex;
+  flex-direction:column;
+  text-decoration:none;
+  color:inherit;
+}
+.card:hover{border-color:#FF3333;transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,51,51,0.15);}
+
+.card.new{border-color:#FF3333;box-shadow:0 0 0 2px rgba(255,51,51,0.2);}
+.card.new::after{
+  content:'NEW';
+  position:absolute;
+  top:10px;
+  right:10px;
+  background:#FF3333;
+  color:#fff;
+  font-size:10px;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius:20px;
+  letter-spacing:0.5px;
+  z-index:2;
+}
+
+.card-preview{
+  height:200px;
+  background:#0e0e0e;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+  border-bottom:0.5px solid #262626;
+}
+.card-icon{font-size:48px;opacity:0.9;}
+.card-preview.grad-red{background:linear-gradient(135deg,#2a1414 0%,#1a0e0e 100%);}
+.card-preview.grad-red::before{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;background:radial-gradient(circle,rgba(255,51,51,0.2) 0%,transparent 70%);}
+.card-preview.grad-purple{background:linear-gradient(135deg,#1e1a3a 0%,#0e0e1e 100%);}
+.card-preview.grad-yellow{background:linear-gradient(135deg,#3a3014 0%,#1e1808 100%);}
+
+.card-body{padding:16px;flex:1;display:flex;flex-direction:column;position:relative;}
+.card-title{font-size:16px;font-weight:600;color:#fff;margin-bottom:4px;}
+.card-desc{font-size:12px;color:#888;line-height:1.5;flex:1;}
+.card-tags{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;}
+.tag{font-size:10px;padding:3px 8px;border-radius:20px;background:rgba(255,51,51,0.1);color:#FF7A7A;font-weight:500;}
+.tag.done{background:rgba(39,174,96,0.1);color:#27AE60;}
+.tag.admin{background:rgba(127,119,221,0.12);color:#AFA9EC;}
+.tag.new{background:#FF3333;color:#fff;}
+
+.flow-banner{
+  background:linear-gradient(135deg,#2a1414 0%,#1a0e0e 100%);
+  border:1px solid #3a1e1e;
+  border-radius:18px;
+  padding:20px;
+  margin-bottom:20px;
+  position:relative;
+  overflow:hidden;
+}
+.flow-banner::before{
+  content:'';
+  position:absolute;
+  top:-40px;
+  right:-40px;
+  width:200px;
+  height:200px;
+  background:radial-gradient(circle,rgba(255,51,51,0.2) 0%,transparent 70%);
+}
+.flow-title{font-size:18px;font-weight:700;color:#fff;margin-bottom:8px;}
+.flow-text{font-size:13px;color:#aaa;line-height:1.6;max-width:600px;position:relative;}
+
+.tip-section{
+  background:#1a1a1a;
+  border:1px solid rgba(93,202,165,0.25);
+  border-radius:18px;
+  padding:20px;
+  margin-top:24px;
+}
+.tip-title{font-size:15px;font-weight:600;color:#5DCAA5;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.tip-text{font-size:13px;color:#aaa;line-height:1.7;}
+.tip-text b{color:#fff;}
+.tip-text code{background:#0e0e0e;padding:2px 8px;border-radius:6px;color:#FF7A7A;font-family:monospace;font-size:12px;}
+
+.todo-section{
+  background:#1a1a1a;
+  border:1px solid rgba(244,166,42,0.25);
+  border-radius:18px;
+  padding:20px;
+  margin-top:20px;
+}
+.todo-title{font-size:16px;font-weight:600;color:#F4A62A;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.todo-list{list-style:none;}
+.todo-list li{
+  padding:10px 0;
+  border-bottom:0.5px solid #262626;
+  font-size:13px;
+  color:#bbb;
+  line-height:1.6;
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+}
+.todo-list li:last-child{border-bottom:none;}
+.todo-list li::before{content:'○';color:#F4A62A;font-size:18px;line-height:1;}
+.todo-list li b{color:#fff;font-weight:600;}
+.todo-list li.done::before{content:'●';color:#27AE60;}
+.todo-list li.done{text-decoration:line-through;opacity:0.6;}
+
+.stats-bar{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;}
+.stat-pill{background:#1a1a1a;border:0.5px solid #262626;border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:8px;}
+.stat-pill .num{font-size:20px;font-weight:700;color:#fff;}
+.stat-pill .lbl{font-size:11px;color:#666;}
+.stat-pill.green .num{color:#27AE60;}
+.stat-pill.yellow .num{color:#F4A62A;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="h-title">КРОК 1 Mini App</div>
+  <div class="h-sub">Повний каталог прототипів · клікай на будь-який щоб відкрити</div>
+</div>
+
+<div class="container">
+
+  <div class="flow-banner">
+    <div class="flow-title">🎯 Що тут</div>
+    <div class="flow-text">
+      Усі екрани які ми спроектували для Telegram Mini App. Натисни на картку щоб подивитись в дії.
+      Нові екрани позначені червоним ярликом NEW.
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-pill green"><div class="num">11</div><div class="lbl">Екранів готово</div></div>
+    <div class="stat-pill"><div class="num">👨‍🎓</div><div class="lbl">Студент · 8</div></div>
+    <div class="stat-pill"><div class="num">👨‍🏫</div><div class="lbl">Адмін · 3</div></div>
+    <div class="stat-pill yellow"><div class="num">⚠️</div><div class="lbl">Треба ще: 6</div></div>
+  </div>
+
+  <div class="tip-section">
+    <div class="tip-title">💡 Де змінити іконку тесту?</div>
+    <div class="tip-text">
+      Відкрий <b>admin.html</b> → натисни на будь-який тест → на екрані керування тестом шукай кнопку <b>🖼 Змінити іконку</b>
+      (секція "Налаштування", 4-та зверху). Клік веде на <code>icon-picker.html</code>.
+    </div>
+  </div>
+
+  <div class="section-title">👨‍🎓 Для студента</div>
+
+  <div class="grid">
+
+    <a href="home-flow.html" class="card">
+      <div class="card-preview grad-red"><div class="card-icon">🏠</div></div>
+      <div class="card-body">
+        <div class="card-title">Головна + навігація</div>
+        <div class="card-desc">Головна → Буклети/Заняття → Рік → Заняття → Пройти/Помилки</div>
+        <div class="card-tags"><span class="tag done">Готово</span><span class="tag">6 екранів</span></div>
+      </div>
+    </a>
+
+    <a href="test-preview.html" class="card">
+      <div class="card-preview grad-red"><div class="card-icon">🚀</div></div>
+      <div class="card-body">
+        <div class="card-title">Превʼю перед тестом</div>
+        <div class="card-desc">Інфо про тест, минулий результат, налаштування (таймер, перемішування)</div>
+        <div class="card-tags"><span class="tag done">Готово</span></div>
+      </div>
+    </a>
+
+    <a href="test-taking.html" class="card new">
+      <div class="card-preview grad-red"><div class="card-icon">📝</div></div>
+      <div class="card-body">
+        <div class="card-title">Проходження тесту</div>
+        <div class="card-desc">Живий таймер, 5 варіантів, підсвічування правильного/хибного, маркер на словах, HIGH YIELD, пауза</div>
+        <div class="card-tags"><span class="tag new">NEW</span><span class="tag done">Готово</span></div>
+      </div>
+    </a>
+
+    <a href="question-view.html" class="card">
+      <div class="card-preview grad-yellow"><div class="card-icon">📖</div></div>
+      <div class="card-body">
+        <div class="card-title">Перегляд питання</div>
+        <div class="card-desc">Для збережених: варіанти з поясненнями, фото, HIGH YIELD блок, навігація</div>
+        <div class="card-tags"><span class="tag done">Готово</span></div>
+      </div>
+    </a>
+
+    <a href="saved.html" class="card">
+      <div class="card-preview grad-red"><div class="card-icon">📌</div></div>
+      <div class="card-body">
+        <div class="card-title">Збережені питання</div>
+        <div class="card-desc">Статус "18 з 24", поле вводу кількості, переглянути, скинути коло</div>
+        <div class="card-tags"><span class="tag done">Готово</span></div>
+      </div>
+    </a>
+
+    <a href="saved-list.html" class="card">
+      <div class="card-preview grad-purple"><div class="card-icon">📋</div></div>
+      <div class="card-body">
+        <div class="card-title">Список збережених</div>
+        <div class="card-desc">Фільтри по предметах, картки питань, сортування</div>
+        <div class="card-tags"><span class="tag done">Готово</span></div>
+      </div>
+    </a>
+
+    <a href="analytics.html" class="card">
+      <div class="card-preview grad-red"><div class="card-icon">📊</div></div>
+      <div class="card-body">
+        <div class="card-title">Аналітика</div>
+        <div class="card-desc">Готовність до КРОК 1, слабкі теми, розбивка по предметах, графік активності</div>
+        <div class="card-tags"><span class="tag done">Готово</span></div>
+      </div>
+    </a>
+
+    <a href="subject-detail.html" class="card">
+      <div class="card-preview grad-yellow"><div class="card-icon">🫀</div></div>
+      <div class="card-body">
+        <div class="card-title">Деталі предмета</div>
+        <div class="card-desc">Прогрес по предмету, всі теми від слабких до сильних, кнопки "Тренувати"</div>
+        <div class="card-tags"><span class="tag done">Готово</span></div>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="section-title">👨‍🏫 Для адміна</div>
+
+  <div class="grid">
+
+    <a href="admin.html" class="card">
+      <div class="card-preview grad-red"><div class="card-icon">⚙️</div></div>
+      <div class="card-body">
+        <div class="card-title">Адмін-панель</div>
+        <div class="card-desc">Головна → тести → меню тесту (зі "Змінити іконку") → створення (4 кроки) → папки → студенти → кошик</div>
+        <div class="card-tags"><span class="tag done">Готово</span><span class="tag admin">10+ екранів</span></div>
+      </div>
+    </a>
+
+    <a href="admin-edit-question.html" class="card">
+      <div class="card-preview grad-yellow"><div class="card-icon">✏️</div></div>
+      <div class="card-body">
+        <div class="card-title">Редагування питання</div>
+        <div class="card-desc">Навігація між питаннями, редагувати текст/варіанти/малюнок, пояснення, перегенерувати AI</div>
+        <div class="card-tags"><span class="tag done">Готово</span><span class="tag admin">Адмін</span></div>
+      </div>
+    </a>
+
+    <a href="icon-picker.html" class="card">
+      <div class="card-preview grad-purple"><div class="card-icon">🖼</div></div>
+      <div class="card-body">
+        <div class="card-title">Пікер іконок</div>
+        <div class="card-desc">Gemini пропонує іконку, обери іншу з 40+ медичних емодзі, пошук, категорії</div>
+        <div class="card-tags"><span class="tag done">Готово</span><span class="tag admin">Адмін</span></div>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="todo-section">
+    <div class="todo-title">⚠️ Що ще треба домалювати</div>
+    <ul class="todo-list">
+      <li class="done"><b>Проходження тесту</b> — ✅ готово (test-taking.html)</li>
+      <li><b>Екран результату тесту</b> — 14/20 правильних, статистика, кнопки "Розбір помилок" / "Пройти ще раз" / "До меню"</li>
+      <li><b>Екран блокування доступу</b> — для студентів без прав + кнопка "Надіслати запит"</li>
+      <li><b>Ручна форма додавання питання</b> — повна з полями (текст, 5 варіантів, ключові, пояснення, takeaway, картинка)</li>
+      <li><b>Профіль студента в адмінці</b> — коли адмін тисне на студента в списку: статистика, останні тести, обмежити доступ</li>
+      <li><b>Лідерборд тесту</b> — для адміна: результати всіх студентів тесту + клік на студента → його помилки</li>
+      <li><b>Екран "повторення забутого"</b> — коли студент тисне кнопку на головній (інтервальне повторення)</li>
+    </ul>
+  </div>
+
+  <div style="margin-top:30px;padding:20px;text-align:center;color:#555;font-size:12px;">
+    Усі прототипи відкриваються напряму у браузері. Наступний крок — перенести в React + FastAPI.
+  </div>
+
+</div>
+
+</body>
+</html>

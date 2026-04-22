@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Іконка тесту — КРОК 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:#0e0e0e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden;}
+body{padding-bottom:100px;}
+
+.topbar{
+  padding:18px 16px 10px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  position:sticky;
+  top:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  z-index:50;
+  border-bottom:0.5px solid transparent;
+  transition:border-color 0.2s;
+}
+.topbar.scrolled{border-bottom-color:#1e1e1e;}
+.back-btn{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  color:#ddd;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.top-info{flex:1;min-width:0;}
+.top-title{font-size:17px;font-weight:600;color:#fff;}
+.top-sub{font-size:11px;color:#666;margin-top:1px;}
+
+.container{padding:4px 16px;}
+
+/* Preview card */
+.preview{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:16px;
+  padding:16px;
+  margin-bottom:18px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+.preview-icon{
+  width:60px;
+  height:60px;
+  border-radius:14px;
+  background:rgba(255,51,51,0.08);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:30px;
+  flex-shrink:0;
+  transition:transform 0.2s;
+}
+.preview-info{flex:1;min-width:0;}
+.preview-lbl{font-size:10px;color:#555;letter-spacing:0.4px;font-weight:500;margin-bottom:3px;}
+.preview-name{font-size:15px;font-weight:600;color:#fff;margin-bottom:2px;}
+.preview-meta{font-size:11px;color:#666;}
+
+/* AI suggestion */
+.ai-suggest{
+  background:linear-gradient(135deg,#1a2a2e 0%,#151a1e 100%);
+  border:1px solid #1e3040;
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:20px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.ai-badge{
+  font-size:9px;
+  font-weight:700;
+  padding:3px 8px;
+  border-radius:20px;
+  background:#5DCAA5;
+  color:#04342C;
+  letter-spacing:0.5px;
+  flex-shrink:0;
+}
+.ai-text{flex:1;font-size:12px;line-height:1.5;color:#88c9a3;}
+.ai-text b{color:#a8d9b9;}
+
+/* Search */
+.search-wrap{
+  position:relative;
+  margin-bottom:16px;
+}
+.search-input{
+  width:100%;
+  padding:12px 14px 12px 40px;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:12px;
+  color:#eee;
+  font-size:14px;
+  outline:none;
+}
+.search-input:focus{border-color:#3a3a3a;}
+.search-input::placeholder{color:#555;}
+.search-icon{
+  position:absolute;
+  left:14px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:14px;
+  color:#555;
+  pointer-events:none;
+}
+
+/* Category tabs */
+.cat-tabs{
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  padding-bottom:12px;
+  margin-bottom:12px;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+}
+.cat-tabs::-webkit-scrollbar{display:none;}
+.cat-tab{
+  padding:7px 13px;
+  border-radius:100px;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  color:#888;
+  font-size:12px;
+  font-weight:500;
+  cursor:pointer;
+  white-space:nowrap;
+  flex-shrink:0;
+  transition:all 0.15s;
+}
+.cat-tab:active{transform:scale(0.96);}
+.cat-tab.on{
+  background:#fff;
+  border-color:#fff;
+  color:#111;
+}
+
+/* Icon grid */
+.sec-label{
+  font-size:10px;
+  color:#555;
+  letter-spacing:0.6px;
+  font-weight:500;
+  margin:8px 2px 10px;
+}
+
+.icon-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:8px;
+  margin-bottom:16px;
+}
+.icon-opt{
+  aspect-ratio:1;
+  background:#1a1a1a;
+  border:1.5px solid transparent;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:26px;
+  cursor:pointer;
+  transition:all 0.15s;
+}
+.icon-opt:active{transform:scale(0.92);}
+.icon-opt.selected{
+  background:rgba(255,51,51,0.12);
+  border-color:#FF3333;
+}
+.icon-opt.suggested{
+  background:rgba(93,202,165,0.1);
+  border:1.5px dashed rgba(93,202,165,0.4);
+}
+
+/* Bottom CTA */
+.cta-bar{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:0.5px solid #1e1e1e;
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom,0));
+  z-index:100;
+}
+.save-btn{
+  width:100%;
+  padding:15px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#FF3333 0%,#C0392B 100%);
+  color:#fff;
+  font-size:15px;
+  font-weight:600;
+  border:none;
+  cursor:pointer;
+  box-shadow:0 4px 16px rgba(255,51,51,0.25);
+}
+.save-btn:active{transform:scale(0.98);}
+
+@media (min-width:500px){
+  body{max-width:420px;margin:0 auto;border-left:1px solid #1e1e1e;border-right:1px solid #1e1e1e;min-height:100vh;}
+  .topbar{max-width:420px;}
+  .cta-bar{max-width:420px;margin:0 auto;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar">
+  <div class="back-btn" onclick="alert('Назад')">‹</div>
+  <div class="top-info">
+    <div class="top-title">Іконка тесту</div>
+    <div class="top-sub">Обери з галереї</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="preview">
+    <div class="preview-icon" id="previewIcon">🫀</div>
+    <div class="preview-info">
+      <div class="preview-lbl">ПОТОЧНА ІКОНКА</div>
+      <div class="preview-name">Заняття 3 — СН</div>
+      <div class="preview-meta">Кардіологія · 20 питань</div>
+    </div>
+  </div>
+
+  <div class="ai-suggest">
+    <div class="ai-badge">AI</div>
+    <div class="ai-text">
+      Gemini визначив предмет як <b>Кардіологія</b> і запропонував 🫀. Можеш залишити або обрати іншу.
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <div class="search-icon">🔍</div>
+    <input type="text" class="search-input" placeholder="Пошук іконки..." oninput="searchIcons(this.value)">
+  </div>
+
+  <div class="cat-tabs" id="catTabs">
+    <div class="cat-tab on" data-cat="all" onclick="filterCat(this)">Усі</div>
+    <div class="cat-tab" data-cat="organs" onclick="filterCat(this)">🫀 Органи</div>
+    <div class="cat-tab" data-cat="med" onclick="filterCat(this)">💊 Медицина</div>
+    <div class="cat-tab" data-cat="lab" onclick="filterCat(this)">🧪 Лабораторія</div>
+    <div class="cat-tab" data-cat="tools" onclick="filterCat(this)">🔬 Інструменти</div>
+    <div class="cat-tab" data-cat="symbol" onclick="filterCat(this)">📚 Символи</div>
+  </div>
+
+  <div class="sec-label">РЕКОМЕНДОВАНО (від AI)</div>
+
+  <div class="icon-grid">
+    <div class="icon-opt suggested selected" data-cat="organs" onclick="pick(this)">🫀</div>
+    <div class="icon-opt suggested" data-cat="organs" onclick="pick(this)">❤️</div>
+    <div class="icon-opt suggested" data-cat="med" onclick="pick(this)">💉</div>
+  </div>
+
+  <div class="sec-label">УСІ ІКОНКИ</div>
+
+  <div class="icon-grid" id="iconGrid">
+    <div class="icon-opt" data-cat="organs" onclick="pick(this)">🫀</div>
+    <div class="icon-opt" data-cat="organs" onclick="pick(this)">🧠</div>
+    <div class="icon-opt" data-cat="organs" onclick="pick(this)">🫁</div>
+    <div class="icon-opt" data-cat="organs" onclick="pick(this)">👁</div>
+    <div class="icon-opt" data-cat="organs" onclick="pick(this)">🦴</div>
+
+    <div class="icon-opt" data-cat="organs" onclick="pick(this)">🦷</div>
+    <div class="icon-opt" data-cat="organs" onclick="pick(this)">👂</div>
+    <div class="icon-opt" data-cat="organs" onclick="pick(this)">👅</div>
+    <div class="icon-opt" data-cat="organs" onclick="pick(this)">🫥</div>
+    <div class="icon-opt" data-cat="organs" onclick="pick(this)">🧬</div>
+
+    <div class="icon-opt" data-cat="med" onclick="pick(this)">💊</div>
+    <div class="icon-opt" data-cat="med" onclick="pick(this)">💉</div>
+    <div class="icon-opt" data-cat="med" onclick="pick(this)">🩺</div>
+    <div class="icon-opt" data-cat="med" onclick="pick(this)">🩹</div>
+    <div class="icon-opt" data-cat="med" onclick="pick(this)">🩻</div>
+
+    <div class="icon-opt" data-cat="med" onclick="pick(this)">⚕️</div>
+    <div class="icon-opt" data-cat="med" onclick="pick(this)">🏥</div>
+    <div class="icon-opt" data-cat="med" onclick="pick(this)">🚑</div>
+    <div class="icon-opt" data-cat="med" onclick="pick(this)">🧑‍⚕️</div>
+    <div class="icon-opt" data-cat="med" onclick="pick(this)">❤️</div>
+
+    <div class="icon-opt" data-cat="lab" onclick="pick(this)">🧪</div>
+    <div class="icon-opt" data-cat="lab" onclick="pick(this)">🧫</div>
+    <div class="icon-opt" data-cat="lab" onclick="pick(this)">🦠</div>
+    <div class="icon-opt" data-cat="lab" onclick="pick(this)">🩸</div>
+    <div class="icon-opt" data-cat="lab" onclick="pick(this)">💧</div>
+
+    <div class="icon-opt" data-cat="tools" onclick="pick(this)">🔬</div>
+    <div class="icon-opt" data-cat="tools" onclick="pick(this)">🔭</div>
+    <div class="icon-opt" data-cat="tools" onclick="pick(this)">⚗️</div>
+    <div class="icon-opt" data-cat="tools" onclick="pick(this)">🧮</div>
+    <div class="icon-opt" data-cat="tools" onclick="pick(this)">⚙️</div>
+
+    <div class="icon-opt" data-cat="symbol" onclick="pick(this)">📚</div>
+    <div class="icon-opt" data-cat="symbol" onclick="pick(this)">📖</div>
+    <div class="icon-opt" data-cat="symbol" onclick="pick(this)">📝</div>
+    <div class="icon-opt" data-cat="symbol" onclick="pick(this)">📋</div>
+    <div class="icon-opt" data-cat="symbol" onclick="pick(this)">📊</div>
+
+    <div class="icon-opt" data-cat="symbol" onclick="pick(this)">🎯</div>
+    <div class="icon-opt" data-cat="symbol" onclick="pick(this)">⭐</div>
+    <div class="icon-opt" data-cat="symbol" onclick="pick(this)">🏆</div>
+    <div class="icon-opt" data-cat="symbol" onclick="pick(this)">🎓</div>
+    <div class="icon-opt" data-cat="symbol" onclick="pick(this)">🧠</div>
+  </div>
+
+</div>
+
+<div class="cta-bar">
+  <button class="save-btn" onclick="save()">✅ Зберегти іконку</button>
+</div>
+
+<script>
+var currentIcon='🫀';
+
+function pick(el){
+  document.querySelectorAll('.icon-opt').forEach(function(i){i.classList.remove('selected');});
+  el.classList.add('selected');
+  currentIcon=el.textContent.trim();
+  var preview=document.getElementById('previewIcon');
+  preview.textContent=currentIcon;
+  preview.style.transform='scale(1.15)';
+  setTimeout(function(){preview.style.transform='';},150);
+}
+
+function filterCat(el){
+  document.querySelectorAll('.cat-tab').forEach(function(t){t.classList.remove('on');});
+  el.classList.add('on');
+  var cat=el.getAttribute('data-cat');
+  document.querySelectorAll('#iconGrid .icon-opt').forEach(function(i){
+    if(cat==='all'||i.getAttribute('data-cat')===cat){
+      i.style.display='flex';
+    } else {
+      i.style.display='none';
+    }
+  });
+}
+
+function searchIcons(q){
+  if(!q){
+    document.querySelectorAll('.icon-opt').forEach(function(i){i.style.display='flex';});
+    return;
+  }
+}
+
+function save(){
+  alert('✅ Іконка '+currentIcon+' збережена!');
+}
+
+window.addEventListener('scroll',function(){
+  var tb=document.getElementById('topbar');
+  if(window.scrollY>10) tb.classList.add('scrolled');
+  else tb.classList.remove('scrolled');
+});
+</script>
+
+</body>
+</html>

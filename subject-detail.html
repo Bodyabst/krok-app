@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Кардіологія — КРОК 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:#0e0e0e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden;}
+body{padding-bottom:80px;}
+
+.topbar{
+  padding:18px 16px 10px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  position:sticky;
+  top:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  z-index:50;
+  border-bottom:0.5px solid transparent;
+  transition:border-color 0.2s;
+}
+.topbar.scrolled{border-bottom-color:#1e1e1e;}
+.back-btn{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  color:#ddd;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.back-btn:active{background:#252525;}
+.top-info{flex:1;min-width:0;}
+.top-title{font-size:17px;font-weight:600;color:#fff;}
+.top-sub{font-size:11px;color:#666;margin-top:1px;}
+
+.container{padding:4px 16px;}
+
+/* Subject hero */
+.subj-hero{
+  background:linear-gradient(135deg,#2a1414 0%,#1a0e0e 100%);
+  border:1px solid #3a1e1e;
+  border-radius:20px;
+  padding:20px 18px;
+  margin-bottom:16px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  position:relative;
+  overflow:hidden;
+}
+.subj-hero::before{
+  content:'';
+  position:absolute;
+  top:-40px;
+  right:-40px;
+  width:140px;
+  height:140px;
+  background:radial-gradient(circle,rgba(255,51,51,0.15) 0%,transparent 70%);
+  pointer-events:none;
+}
+.ring{position:relative;width:80px;height:80px;flex-shrink:0;}
+.ring svg{transform:rotate(-90deg);width:100%;height:100%;}
+.ring-bg{stroke:#2a1a1a;stroke-width:7;fill:none;}
+.ring-fg{stroke:#F4A62A;stroke-width:7;fill:none;stroke-linecap:round;stroke-dasharray:220;stroke-dashoffset:70;}
+.ring-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;font-weight:700;color:#fff;}
+.subj-info{flex:1;}
+.subj-lbl{font-size:10px;color:rgba(255,100,100,0.7);letter-spacing:0.6px;font-weight:500;margin-bottom:4px;}
+.subj-name{font-size:18px;font-weight:700;color:#fff;margin-bottom:6px;}
+.subj-meta{font-size:11px;color:#888;line-height:1.5;}
+
+/* Mini stats */
+.mini-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:22px;}
+.mini{background:#1a1a1a;border:0.5px solid #262626;border-radius:12px;padding:12px 8px;text-align:center;}
+.mini-val{font-size:17px;font-weight:700;color:#fff;}
+.mini-val.green{color:#27AE60;}
+.mini-val.red{color:#FF3333;}
+.mini-lbl{font-size:9px;color:#666;letter-spacing:0.3px;margin-top:3px;}
+
+/* Section */
+.sec{display:flex;align-items:center;justify-content:space-between;margin:4px 0 12px;padding:0 2px;}
+.sec-title{font-size:15px;font-weight:600;color:#eee;}
+.sec-hint{font-size:11px;color:#666;}
+
+/* Topic cards */
+.topic{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:14px;
+  padding:14px 16px;
+  margin-bottom:8px;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  cursor:pointer;
+  transition:border-color 0.2s;
+}
+.topic:active{border-color:#333;}
+.tc-left{flex:1;min-width:0;}
+.tc-name{font-size:14px;font-weight:600;color:#eee;margin-bottom:8px;}
+.tc-bar-wrap{display:flex;align-items:center;gap:10px;}
+.tc-bar{flex:1;height:6px;background:#252525;border-radius:3px;overflow:hidden;}
+.tc-bar-fg{height:100%;border-radius:3px;}
+.tc-bar-fg.red{background:#FF3333;}
+.tc-bar-fg.yellow{background:#F4A62A;}
+.tc-bar-fg.green{background:#27AE60;}
+.tc-pct{font-size:12px;font-weight:600;min-width:36px;text-align:right;}
+.tc-pct.red{color:#FF3333;}
+.tc-pct.yellow{color:#F4A62A;}
+.tc-pct.green{color:#27AE60;}
+.tc-questions{font-size:10px;color:#555;margin-top:4px;}
+.tc-btn{
+  padding:9px 14px;
+  border-radius:10px;
+  background:rgba(255,51,51,0.12);
+  color:#FF3333;
+  font-size:12px;
+  font-weight:600;
+  white-space:nowrap;
+  cursor:pointer;
+  border:0.5px solid rgba(255,51,51,0.25);
+}
+.tc-btn:active{transform:scale(0.95);}
+.tc-btn.green{background:rgba(39,174,96,0.1);color:#27AE60;border-color:rgba(39,174,96,0.2);}
+
+/* Nav */
+.nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:0.5px solid #1e1e1e;
+  padding:10px 0 18px;
+  display:flex;
+  z-index:100;
+}
+.nav-item{flex:1;text-align:center;cursor:pointer;padding:2px 0;}
+.nav-icon{font-size:20px;margin-bottom:3px;opacity:0.4;}
+.nav-lbl{font-size:10px;color:#555;font-weight:500;}
+.nav-item.active .nav-icon{opacity:1;}
+.nav-item.active .nav-lbl{color:#fff;}
+
+@media (min-width:500px){
+  body{max-width:420px;margin:0 auto;border-left:1px solid #1e1e1e;border-right:1px solid #1e1e1e;min-height:100vh;}
+  .topbar{max-width:420px;}
+  .nav{max-width:420px;margin:0 auto;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="back-btn" onclick="history.back()">‹</div>
+  <div class="top-info">
+    <div class="top-title">🫀 Кардіологія</div>
+    <div class="top-sub">Розбивка по темах</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="subj-hero">
+    <div class="ring">
+      <svg viewBox="0 0 80 80">
+        <circle class="ring-bg" cx="40" cy="40" r="35"/>
+        <circle class="ring-fg" cx="40" cy="40" r="35"/>
+      </svg>
+      <div class="ring-num">68%</div>
+    </div>
+    <div class="subj-info">
+      <div class="subj-lbl">ТОЧНІСТЬ</div>
+      <div class="subj-name">Середній рівень</div>
+      <div class="subj-meta">85 питань пройдено<br>6 тем всередині</div>
+    </div>
+  </div>
+
+  <div class="mini-row">
+    <div class="mini">
+      <div class="mini-val green">58</div>
+      <div class="mini-lbl">ПРАВИЛЬНО</div>
+    </div>
+    <div class="mini">
+      <div class="mini-val red">27</div>
+      <div class="mini-lbl">ПОМИЛОК</div>
+    </div>
+    <div class="mini">
+      <div class="mini-val">6</div>
+      <div class="mini-lbl">ТЕМ</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">Теми</div>
+    <div class="sec-hint">відсортовано від слабких</div>
+  </div>
+
+  <div class="topic">
+    <div class="tc-left">
+      <div class="tc-name">Аритмії</div>
+      <div class="tc-bar-wrap">
+        <div class="tc-bar"><div class="tc-bar-fg red" style="width:42%"></div></div>
+        <div class="tc-pct red">42%</div>
+      </div>
+      <div class="tc-questions">18 питань · 10 помилок</div>
+    </div>
+    <div class="tc-btn">Тренувати</div>
+  </div>
+
+  <div class="topic">
+    <div class="tc-left">
+      <div class="tc-name">Серцева недостатність</div>
+      <div class="tc-bar-wrap">
+        <div class="tc-bar"><div class="tc-bar-fg yellow" style="width:58%"></div></div>
+        <div class="tc-pct yellow">58%</div>
+      </div>
+      <div class="tc-questions">12 питань · 5 помилок</div>
+    </div>
+    <div class="tc-btn">Тренувати</div>
+  </div>
+
+  <div class="topic">
+    <div class="tc-left">
+      <div class="tc-name">Кардіоміопатії</div>
+      <div class="tc-bar-wrap">
+        <div class="tc-bar"><div class="tc-bar-fg yellow" style="width:65%"></div></div>
+        <div class="tc-pct yellow">65%</div>
+      </div>
+      <div class="tc-questions">14 питань · 5 помилок</div>
+    </div>
+    <div class="tc-btn">Тренувати</div>
+  </div>
+
+  <div class="topic">
+    <div class="tc-left">
+      <div class="tc-name">Ішемічна хвороба серця</div>
+      <div class="tc-bar-wrap">
+        <div class="tc-bar"><div class="tc-bar-fg yellow" style="width:72%"></div></div>
+        <div class="tc-pct yellow">72%</div>
+      </div>
+      <div class="tc-questions">22 питання · 6 помилок</div>
+    </div>
+    <div class="tc-btn">Тренувати</div>
+  </div>
+
+  <div class="topic">
+    <div class="tc-left">
+      <div class="tc-name">Гіпертонічна хвороба</div>
+      <div class="tc-bar-wrap">
+        <div class="tc-bar"><div class="tc-bar-fg green" style="width:85%"></div></div>
+        <div class="tc-pct green">85%</div>
+      </div>
+      <div class="tc-questions">12 питань · 2 помилки</div>
+    </div>
+    <div class="tc-btn green">Тренувати</div>
+  </div>
+
+  <div class="topic">
+    <div class="tc-left">
+      <div class="tc-name">Перикардит</div>
+      <div class="tc-bar-wrap">
+        <div class="tc-bar"><div class="tc-bar-fg green" style="width:100%"></div></div>
+        <div class="tc-pct green">100%</div>
+      </div>
+      <div class="tc-questions">7 питань · 0 помилок ⭐</div>
+    </div>
+    <div class="tc-btn green">Тренувати</div>
+  </div>
+
+</div>
+
+<div class="nav">
+  <div class="nav-item"><div class="nav-icon">🏠</div><div class="nav-lbl">Головна</div></div>
+  <div class="nav-item"><div class="nav-icon">📌</div><div class="nav-lbl">Збережені</div></div>
+  <div class="nav-item active"><div class="nav-icon">📊</div><div class="nav-lbl">Аналітика</div></div>
+</div>
+
+<script>
+document.querySelectorAll('.tc-btn').forEach(function(b){
+  b.addEventListener('click',function(e){
+    e.stopPropagation();
+    var name=b.closest('.topic').querySelector('.tc-name').textContent;
+    alert('Запускаю тренування: '+name);
+  });
+});
+window.addEventListener('scroll',function(){
+  var tb=document.querySelector('.topbar');
+  if(window.scrollY>10) tb.classList.add('scrolled');
+  else tb.classList.remove('scrolled');
+});
+</script>
+
+</body>
+</html>

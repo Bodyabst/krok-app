@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Збережені — КРОК 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:#0e0e0e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden;}
+body{padding-bottom:70px;}
+
+.header{padding:20px 18px 12px;}
+.h-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.h-title{font-size:26px;font-weight:700;color:#fff;letter-spacing:-0.5px;}
+.h-sub{font-size:13px;color:#666;margin-top:2px;}
+.badge-access{background:rgba(39,174,96,0.1);border:0.5px solid rgba(39,174,96,0.25);color:#27AE60;font-size:11px;padding:6px 12px;border-radius:100px;text-align:center;line-height:1.3;}
+.badge-access b{display:block;font-weight:500;}
+.badge-access span{font-size:9px;opacity:0.75;}
+
+.container{padding:0 16px;}
+
+.status{
+  background:linear-gradient(135deg,#2a1414 0%,#1a0e0e 100%);
+  border:1px solid #3a1e1e;
+  border-radius:20px;
+  padding:20px 18px;
+  margin-bottom:14px;
+  position:relative;
+  overflow:hidden;
+}
+.status::before{
+  content:'';
+  position:absolute;
+  top:-40px;
+  right:-40px;
+  width:140px;
+  height:140px;
+  background:radial-gradient(circle,rgba(255,51,51,0.15) 0%,transparent 70%);
+  pointer-events:none;
+}
+.status-top{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+.status-icon{font-size:34px;}
+.status-info{flex:1;}
+.status-lbl{font-size:10px;color:rgba(255,100,100,0.7);letter-spacing:0.6px;font-weight:500;margin-bottom:3px;}
+.status-title{font-size:20px;font-weight:700;color:#fff;}
+.status-progress{margin-bottom:10px;}
+.progress-row{display:flex;justify-content:space-between;margin-bottom:7px;font-size:12px;}
+.progress-left{color:#aaa;}
+.progress-right{color:#fff;font-weight:500;}
+.progress-bar{height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,#FF3333,#FF5555);border-radius:4px;transition:width 0.5s;}
+.status-hint{font-size:12px;color:#888;line-height:1.5;}
+
+.train-btn{
+  width:100%;
+  padding:16px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#FF3333 0%,#C0392B 100%);
+  color:#fff;
+  font-size:15px;
+  font-weight:600;
+  border:none;
+  cursor:pointer;
+  margin-bottom:10px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  box-shadow:0 4px 20px rgba(255,51,51,0.25);
+  transition:transform 0.1s;
+}
+.train-btn:active{transform:scale(0.98);}
+
+.sec-btn{
+  width:100%;
+  padding:13px;
+  border-radius:12px;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  color:#ddd;
+  font-size:13px;
+  font-weight:500;
+  cursor:pointer;
+  margin-bottom:8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  transition:border-color 0.2s;
+}
+.sec-btn:active{border-color:#3a3a3a;}
+.sec-btn.reset{color:#888;}
+.sec-btn.view{color:#fff;background:#1a1a1a;border-color:#2f2f2f;}
+
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px;}
+.stat{background:#1a1a1a;border:0.5px solid #262626;border-radius:14px;padding:12px 10px;text-align:center;}
+.stat-val{font-size:20px;font-weight:700;color:#fff;margin-bottom:3px;}
+.stat-val.red{color:#FF3333;}
+.stat-val.green{color:#27AE60;}
+.stat-lbl{font-size:10px;color:#666;letter-spacing:0.3px;}
+
+.modal-bg{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.75);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+  z-index:200;
+  animation:fadeIn 0.2s;
+}
+.modal-bg.show{display:flex;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.modal{
+  width:100%;
+  max-width:420px;
+  background:#161616;
+  border-top-left-radius:24px;
+  border-top-right-radius:24px;
+  padding:22px 20px calc(22px + env(safe-area-inset-bottom,0));
+  animation:slideUp 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+.modal-handle{width:36px;height:4px;background:#333;border-radius:2px;margin:0 auto 18px;}
+.modal-title{font-size:18px;font-weight:700;color:#fff;margin-bottom:4px;}
+.modal-sub{font-size:12px;color:#777;margin-bottom:20px;}
+
+.num-input-wrap{
+  background:#1a1a1a;
+  border:1px solid #2a2a2a;
+  border-radius:14px;
+  padding:18px 20px;
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  transition:border-color 0.2s;
+}
+.num-input-wrap:focus-within{border-color:#FF3333;}
+.num-input{
+  flex:1;
+  background:transparent;
+  border:none;
+  color:#fff;
+  font-size:28px;
+  font-weight:700;
+  outline:none;
+  width:100%;
+  -moz-appearance:textfield;
+}
+.num-input::-webkit-outer-spin-button,
+.num-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.num-suffix{color:#666;font-size:14px;font-weight:500;}
+.num-hint{font-size:11px;color:#666;margin-bottom:16px;text-align:center;}
+
+.start-btn{
+  width:100%;
+  padding:15px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#FF3333 0%,#C0392B 100%);
+  color:#fff;
+  font-size:15px;
+  font-weight:600;
+  border:none;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  box-shadow:0 4px 16px rgba(255,51,51,0.25);
+}
+.start-btn:active{transform:scale(0.98);}
+.start-btn:disabled{opacity:0.4;cursor:not-allowed;box-shadow:none;}
+
+.nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:0.5px solid #1e1e1e;
+  padding:10px 0 18px;
+  display:flex;
+  z-index:100;
+}
+.nav-item{flex:1;text-align:center;cursor:pointer;padding:2px 0;}
+.nav-icon{font-size:20px;margin-bottom:3px;opacity:0.4;}
+.nav-lbl{font-size:10px;color:#555;font-weight:500;}
+.nav-item.active .nav-icon{opacity:1;}
+.nav-item.active .nav-lbl{color:#fff;}
+
+@media (min-width:500px){
+  body{max-width:420px;margin:0 auto;border-left:1px solid #1e1e1e;border-right:1px solid #1e1e1e;min-height:100vh;}
+  .nav{max-width:420px;margin:0 auto;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="h-top">
+    <div>
+      <div class="h-title">Збережені питання</div>
+      <div class="h-sub">Твій банк помилок</div>
+    </div>
+    <div class="badge-access">
+      <b>Повний доступ</b>
+      <span>до 20.05.2026</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="status">
+    <div class="status-top">
+      <div class="status-icon">📌</div>
+      <div class="status-info">
+        <div class="status-lbl">ТРЕНУВАННЯ НАД ПОМИЛКАМИ</div>
+        <div class="status-title">18 з 24</div>
+      </div>
+    </div>
+    <div class="status-progress">
+      <div class="progress-row">
+        <div class="progress-left">Ще не пройдено цього кола</div>
+        <div class="progress-right">75%</div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:75%"></div>
+      </div>
+    </div>
+    <div class="status-hint">Повторюй помилки поки не запам'ятаєш. Після проходження всіх можеш скинути коло.</div>
+  </div>
+
+  <button class="train-btn" onclick="openModal()">
+    🚀 Почати тренування
+  </button>
+
+  <button class="sec-btn view" onclick="window.location.href='saved-list.html'">
+    👀 Переглянути збережені питання
+  </button>
+
+  <button class="sec-btn reset" onclick="resetRound()">
+    🔄 Скинути коло (почати з нуля)
+  </button>
+
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-val">24</div>
+      <div class="stat-lbl">ЗАГАЛОМ</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val red">18</div>
+      <div class="stat-lbl">НЕ ПРОЙДЕНО</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val green">6</div>
+      <div class="stat-lbl">ПРОЙДЕНО</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-bg" id="modal" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Скільки питань пройти?</div>
+    <div class="modal-sub">Доступно 18 непройдених питань</div>
+
+    <div class="num-input-wrap">
+      <input type="number" class="num-input" id="countInput" value="10" min="1" max="18" inputmode="numeric" oninput="validateInput()">
+      <div class="num-suffix">питань</div>
+    </div>
+
+    <div class="num-hint">Введи будь-яке число від 1 до 18</div>
+
+    <button class="start-btn" id="startBtn" onclick="startTraining()">
+      ▶ Почати тренування
+    </button>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nav-item" onclick="window.location.href='home-flow.html'"><div class="nav-icon">🏠</div><div class="nav-lbl">Головна</div></div>
+  <div class="nav-item" onclick="window.location.href='saved.html'"><div class="nav-icon">📌</div><div class="nav-lbl">Збережені</div></div>
+  <div class="nav-item" onclick="window.location.href='analytics.html'"><div class="nav-icon">📊</div><div class="nav-lbl">Аналітика</div></div>
+</div>
+
+<script>
+function openModal(){
+  document.getElementById('modal').classList.add('show');
+  setTimeout(function(){
+    var inp=document.getElementById('countInput');
+    inp.focus();
+    inp.select();
+  },300);
+}
+function closeModal(e){
+  if(e.target.id==='modal') document.getElementById('modal').classList.remove('show');
+}
+function validateInput(){
+  var inp=document.getElementById('countInput');
+  var val=parseInt(inp.value);
+  var btn=document.getElementById('startBtn');
+  var max=18;
+  if(isNaN(val)||val<1){
+    btn.disabled=true;
+  } else if(val>max){
+    inp.value=max;
+    btn.disabled=false;
+  } else {
+    btn.disabled=false;
+  }
+}
+function startTraining(){
+  var count=parseInt(document.getElementById('countInput').value);
+  alert('Запускаю тренування на '+count+' питань!');
+  document.getElementById('modal').classList.remove('show');
+}
+function resetRound(){
+  if(confirm('Скинути коло? Всі пройдені питання знову стануть непройденими.')){
+    alert('✅ Коло скинуто! Тепер доступні всі 24 питання.');
+  }
+}
+function goToList(){
+  window.location.href='saved-list.html';
+}
+</script>
+
+</body>
+</html>

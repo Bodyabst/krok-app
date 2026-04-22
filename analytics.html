@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Аналітика — КРОК 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:#0e0e0e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden;}
+body{padding-bottom:70px;}
+
+.header{padding:20px 18px 12px;}
+.h-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.h-title{font-size:26px;font-weight:700;color:#fff;letter-spacing:-0.5px;}
+.h-sub{font-size:13px;color:#666;margin-top:2px;}
+.badge-access{background:rgba(39,174,96,0.1);border:0.5px solid rgba(39,174,96,0.25);color:#27AE60;font-size:11px;padding:6px 12px;border-radius:100px;text-align:center;line-height:1.3;}
+.badge-access b{display:block;font-weight:500;}
+.badge-access span{font-size:9px;opacity:0.75;}
+
+.container{padding:0 16px;}
+
+/* Readiness card */
+.readiness{
+  background:linear-gradient(135deg,#2a1414 0%,#1a0e0e 100%);
+  border:1px solid #3a1e1e;
+  border-radius:20px;
+  padding:20px 18px;
+  margin-bottom:14px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+  position:relative;
+  overflow:hidden;
+}
+.readiness::before{
+  content:'';
+  position:absolute;
+  top:-30px;
+  right:-30px;
+  width:120px;
+  height:120px;
+  background:radial-gradient(circle,rgba(255,51,51,0.15) 0%,transparent 70%);
+  pointer-events:none;
+}
+.ring{position:relative;width:90px;height:90px;flex-shrink:0;}
+.ring svg{transform:rotate(-90deg);width:100%;height:100%;}
+.ring-bg{stroke:#2a1a1a;stroke-width:8;fill:none;}
+.ring-fg{stroke:#FF3333;stroke-width:8;fill:none;stroke-linecap:round;stroke-dasharray:251.2;stroke-dashoffset:75;filter:drop-shadow(0 0 6px rgba(255,51,51,0.4));}
+.ring-num{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:22px;font-weight:700;color:#fff;}
+.ring-info{flex:1;min-width:0;}
+.ring-lbl{font-size:10px;color:rgba(255,100,100,0.7);letter-spacing:0.6px;margin-bottom:4px;font-weight:500;}
+.ring-val{font-size:18px;font-weight:600;color:#fff;margin-bottom:6px;}
+.ring-det{font-size:12px;color:#888;line-height:1.55;}
+
+/* Mini cards */
+.mini-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:20px;}
+.mini{background:#1a1a1a;border:0.5px solid #262626;border-radius:14px;padding:12px 10px;}
+.mini-icon{font-size:16px;margin-bottom:6px;}
+.mini-lbl{font-size:9px;color:#555;letter-spacing:0.5px;margin-bottom:4px;font-weight:500;}
+.mini-val{font-size:16px;font-weight:600;color:#eee;line-height:1.1;}
+.mini.strong{background:rgba(39,174,96,0.06);border-color:rgba(39,174,96,0.18);}
+.mini.strong .mini-val{color:#27AE60;font-size:13px;}
+.mini.weak{background:rgba(255,51,51,0.06);border-color:rgba(255,51,51,0.2);}
+.mini.weak .mini-val{color:#FF3333;font-size:13px;}
+
+/* Section header */
+.sec{display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px;padding:0 2px;}
+.sec-title{font-size:16px;font-weight:600;color:#fff;}
+.sec-more{font-size:12px;color:#666;cursor:pointer;}
+
+/* Topic cards */
+.topic{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:14px;
+  padding:13px 14px;
+  margin-bottom:8px;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  cursor:pointer;
+  transition:border-color 0.2s;
+}
+.topic:active{border-color:#333;}
+.tc-left{flex:1;min-width:0;}
+.tc-tag{display:inline-block;font-size:10px;padding:2px 8px;border-radius:20px;background:#252525;color:#999;margin-bottom:6px;font-weight:500;}
+.tc-name{font-size:14px;font-weight:500;color:#eee;margin-bottom:8px;}
+.tc-bar-wrap{display:flex;align-items:center;gap:10px;}
+.tc-bar{flex:1;height:6px;background:#252525;border-radius:3px;overflow:hidden;}
+.tc-bar-fg{height:100%;border-radius:3px;transition:width 0.4s;}
+.tc-bar-fg.red{background:#FF3333;}
+.tc-bar-fg.yellow{background:#F4A62A;}
+.tc-bar-fg.green{background:#27AE60;}
+.tc-pct{font-size:12px;font-weight:600;min-width:36px;text-align:right;}
+.tc-pct.red{color:#FF3333;}
+.tc-pct.yellow{color:#F4A62A;}
+.tc-pct.green{color:#27AE60;}
+.tc-btn{
+  padding:8px 14px;
+  border-radius:10px;
+  background:rgba(255,51,51,0.12);
+  color:#FF3333;
+  font-size:12px;
+  font-weight:600;
+  white-space:nowrap;
+  cursor:pointer;
+  border:0.5px solid rgba(255,51,51,0.25);
+  transition:all 0.15s;
+}
+.tc-btn:active{background:rgba(255,51,51,0.22);transform:scale(0.97);}
+
+/* Subject cards */
+.subj{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:14px;
+  padding:13px 14px;
+  margin-bottom:8px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  cursor:pointer;
+  transition:border-color 0.2s;
+}
+.subj:active{border-color:#333;}
+.sc-icon{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.sc-icon.card{background:rgba(255,51,51,0.1);}
+.sc-icon.neuro{background:rgba(127,119,221,0.12);}
+.sc-icon.pulmo{background:rgba(29,158,117,0.12);}
+.sc-icon.endo{background:rgba(244,166,42,0.12);}
+.sc-info{flex:1;min-width:0;}
+.sc-name{font-size:14px;font-weight:500;color:#eee;margin-bottom:3px;}
+.sc-meta{font-size:11px;color:#666;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.sc-dot{width:3px;height:3px;border-radius:50%;background:#333;flex-shrink:0;}
+.sc-weak{color:#FF3333;}
+.sc-pct-right{font-size:17px;font-weight:600;}
+.sc-pct-right.red{color:#FF3333;}
+.sc-pct-right.yellow{color:#F4A62A;}
+.sc-pct-right.green{color:#27AE60;}
+
+/* Chart */
+.chart-card{background:#1a1a1a;border:0.5px solid #262626;border-radius:14px;padding:16px 14px 12px;margin-bottom:16px;}
+.chart-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;}
+.chart-title{font-size:13px;font-weight:600;color:#eee;}
+.chart-sub{font-size:11px;color:#555;margin-top:2px;}
+.chart-filter{display:flex;gap:4px;background:#0e0e0e;border-radius:8px;padding:3px;}
+.cf{font-size:11px;padding:4px 10px;border-radius:6px;color:#666;cursor:pointer;font-weight:500;}
+.cf.on{background:#262626;color:#eee;}
+.chart-box{height:100px;display:flex;align-items:flex-end;gap:5px;padding:0 2px;}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;}
+.bar-fill{width:100%;background:#FF3333;border-radius:3px 3px 0 0;transition:opacity 0.2s,height 0.5s;min-height:3px;}
+.bar-fill.low{background:#3a1515;}
+.bar:hover .bar-fill{opacity:0.75;}
+.chart-x{display:flex;gap:5px;margin-top:8px;padding:0 2px;}
+.xlbl{flex:1;font-size:9px;color:#3a3a3a;text-align:center;}
+
+/* Bottom nav */
+.nav{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:0.5px solid #1e1e1e;
+  padding:10px 0 18px;
+  display:flex;
+  z-index:100;
+}
+.nav-item{flex:1;text-align:center;cursor:pointer;padding:2px 0;}
+.nav-icon{font-size:20px;margin-bottom:3px;opacity:0.4;}
+.nav-lbl{font-size:10px;color:#555;font-weight:500;}
+.nav-item.active .nav-icon{opacity:1;}
+.nav-item.active .nav-lbl{color:#fff;}
+
+@media (min-width:500px){
+  body{max-width:420px;margin:0 auto;border-left:1px solid #1e1e1e;border-right:1px solid #1e1e1e;min-height:100vh;}
+  .nav{max-width:420px;margin:0 auto;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="h-top">
+    <div>
+      <div class="h-title">Аналітика</div>
+      <div class="h-sub">Твій прогрес по темах</div>
+    </div>
+    <div class="badge-access">
+      <b>Повний доступ</b>
+      <span>до 20.05.2026</span>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="readiness">
+    <div class="ring">
+      <svg viewBox="0 0 90 90">
+        <circle class="ring-bg" cx="45" cy="45" r="40"/>
+        <circle class="ring-fg" cx="45" cy="45" r="40"/>
+      </svg>
+      <div class="ring-num">70%</div>
+    </div>
+    <div class="ring-info">
+      <div class="ring-lbl">ГОТОВНІСТЬ ДО КРОК 1</div>
+      <div class="ring-val">Непоганий рівень</div>
+      <div class="ring-det">280 питань пройдено<br>72% середня точність</div>
+    </div>
+  </div>
+
+  <div class="mini-row">
+    <div class="mini">
+      <div class="mini-icon">🔥</div>
+      <div class="mini-lbl">СТРІК</div>
+      <div class="mini-val">12 днів</div>
+    </div>
+    <div class="mini strong">
+      <div class="mini-icon">💪</div>
+      <div class="mini-lbl">СИЛЬНА</div>
+      <div class="mini-val">Анатомія</div>
+    </div>
+    <div class="mini weak">
+      <div class="mini-icon">⚠️</div>
+      <div class="mini-lbl">СЛАБКА</div>
+      <div class="mini-val">Аритмії</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">Слабкі теми</div>
+    <div class="sec-more">Усі →</div>
+  </div>
+
+  <div class="topic">
+    <div class="tc-left">
+      <span class="tc-tag">Кардіологія</span>
+      <div class="tc-name">Аритмії</div>
+      <div class="tc-bar-wrap">
+        <div class="tc-bar"><div class="tc-bar-fg red" style="width:42%"></div></div>
+        <div class="tc-pct red">42%</div>
+      </div>
+    </div>
+    <div class="tc-btn">Тренувати</div>
+  </div>
+
+  <div class="topic">
+    <div class="tc-left">
+      <span class="tc-tag">Нефрологія</span>
+      <div class="tc-name">Гостра ниркова недостатність</div>
+      <div class="tc-bar-wrap">
+        <div class="tc-bar"><div class="tc-bar-fg red" style="width:51%"></div></div>
+        <div class="tc-pct red">51%</div>
+      </div>
+    </div>
+    <div class="tc-btn">Тренувати</div>
+  </div>
+
+  <div class="topic">
+    <div class="tc-left">
+      <span class="tc-tag">Ендокринологія</span>
+      <div class="tc-name">Цукровий діабет 2 типу</div>
+      <div class="tc-bar-wrap">
+        <div class="tc-bar"><div class="tc-bar-fg yellow" style="width:64%"></div></div>
+        <div class="tc-pct yellow">64%</div>
+      </div>
+    </div>
+    <div class="tc-btn">Тренувати</div>
+  </div>
+
+  <div class="topic">
+    <div class="tc-left">
+      <span class="tc-tag">Пульмонологія</span>
+      <div class="tc-name">Бронхіальна астма</div>
+      <div class="tc-bar-wrap">
+        <div class="tc-bar"><div class="tc-bar-fg yellow" style="width:68%"></div></div>
+        <div class="tc-pct yellow">68%</div>
+      </div>
+    </div>
+    <div class="tc-btn">Тренувати</div>
+  </div>
+
+  <div class="sec" style="margin-top:18px;">
+    <div class="sec-title">По предметах</div>
+  </div>
+
+  <div class="subj" onclick="window.location.href='subject-detail.html'">
+    <div class="sc-icon card">🫀</div>
+    <div class="sc-info">
+      <div class="sc-name">Кардіологія</div>
+      <div class="sc-meta"><span>85 питань</span><div class="sc-dot"></div><span class="sc-weak">слабко: Аритмії</span></div>
+    </div>
+    <div class="sc-pct-right yellow">68%</div>
+  </div>
+
+  <div class="subj">
+    <div class="sc-icon neuro">🧠</div>
+    <div class="sc-info">
+      <div class="sc-name">Неврологія</div>
+      <div class="sc-meta"><span>62 питання</span><div class="sc-dot"></div><span>3 теми</span></div>
+    </div>
+    <div class="sc-pct-right green">81%</div>
+  </div>
+
+  <div class="subj">
+    <div class="sc-icon pulmo">🫁</div>
+    <div class="sc-info">
+      <div class="sc-name">Пульмонологія</div>
+      <div class="sc-meta"><span>45 питань</span><div class="sc-dot"></div><span>2 теми</span></div>
+    </div>
+    <div class="sc-pct-right green">76%</div>
+  </div>
+
+  <div class="subj">
+    <div class="sc-icon endo">💊</div>
+    <div class="sc-info">
+      <div class="sc-name">Ендокринологія</div>
+      <div class="sc-meta"><span>38 питань</span><div class="sc-dot"></div><span class="sc-weak">слабко: ЦД 2</span></div>
+    </div>
+    <div class="sc-pct-right yellow">72%</div>
+  </div>
+
+  <div class="sec" style="margin-top:18px;">
+    <div class="sec-title">Активність</div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-head">
+      <div>
+        <div class="chart-title">Питань на день</div>
+        <div class="chart-sub">Останні 14 днів</div>
+      </div>
+      <div class="chart-filter">
+        <div class="cf" data-d="7">7д</div>
+        <div class="cf on" data-d="14">14д</div>
+        <div class="cf" data-d="30">30д</div>
+      </div>
+    </div>
+    <div class="chart-box" id="chartBox">
+      <div class="bar"><div class="bar-fill low" style="height:20%"></div></div>
+      <div class="bar"><div class="bar-fill" style="height:45%"></div></div>
+      <div class="bar"><div class="bar-fill" style="height:62%"></div></div>
+      <div class="bar"><div class="bar-fill low" style="height:15%"></div></div>
+      <div class="bar"><div class="bar-fill" style="height:70%"></div></div>
+      <div class="bar"><div class="bar-fill" style="height:85%"></div></div>
+      <div class="bar"><div class="bar-fill" style="height:55%"></div></div>
+      <div class="bar"><div class="bar-fill" style="height:40%"></div></div>
+      <div class="bar"><div class="bar-fill" style="height:75%"></div></div>
+      <div class="bar"><div class="bar-fill" style="height:90%"></div></div>
+      <div class="bar"><div class="bar-fill" style="height:65%"></div></div>
+      <div class="bar"><div class="bar-fill" style="height:80%"></div></div>
+      <div class="bar"><div class="bar-fill" style="height:50%"></div></div>
+      <div class="bar"><div class="bar-fill" style="height:95%"></div></div>
+    </div>
+    <div class="chart-x">
+      <div class="xlbl">9</div>
+      <div class="xlbl">10</div>
+      <div class="xlbl"></div>
+      <div class="xlbl">12</div>
+      <div class="xlbl"></div>
+      <div class="xlbl">14</div>
+      <div class="xlbl"></div>
+      <div class="xlbl">16</div>
+      <div class="xlbl"></div>
+      <div class="xlbl">18</div>
+      <div class="xlbl"></div>
+      <div class="xlbl">20</div>
+      <div class="xlbl"></div>
+      <div class="xlbl">22</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="nav">
+  <div class="nav-item" onclick="window.location.href='home-flow.html'"><div class="nav-icon">🏠</div><div class="nav-lbl">Головна</div></div>
+  <div class="nav-item" onclick="window.location.href='saved.html'"><div class="nav-icon">📌</div><div class="nav-lbl">Збережені</div></div>
+  <div class="nav-item" onclick="window.location.href='analytics.html'"><div class="nav-icon">📊</div><div class="nav-lbl">Аналітика</div></div>
+</div>
+
+<script>
+document.querySelectorAll('.cf').forEach(function(el){
+  el.addEventListener('click',function(){
+    document.querySelectorAll('.cf').forEach(function(e){e.classList.remove('on');});
+    el.classList.add('on');
+  });
+});
+document.querySelectorAll('.tc-btn').forEach(function(btn){
+  btn.addEventListener('click',function(e){
+    e.stopPropagation();
+    btn.style.transform='scale(0.94)';
+    setTimeout(function(){btn.style.transform='';},120);
+  });
+});
+</script>
+
+</body>
+</html>

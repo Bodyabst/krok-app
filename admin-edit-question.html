@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Редагування — КРОК 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:#0e0e0e;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',Roboto,sans-serif;min-height:100vh;overflow-x:hidden;}
+body{padding-bottom:180px;}
+
+.topbar{
+  padding:16px 16px 10px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  position:sticky;
+  top:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  z-index:50;
+  border-bottom:0.5px solid transparent;
+  transition:border-color 0.2s;
+}
+.topbar.scrolled{border-bottom-color:#1e1e1e;}
+.back-btn{
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:18px;
+  color:#ddd;
+  cursor:pointer;
+  flex-shrink:0;
+}
+.top-info{flex:1;min-width:0;}
+.top-title{font-size:17px;font-weight:600;color:#fff;}
+.top-sub{font-size:11px;color:#666;margin-top:1px;}
+
+.container{padding:4px 16px;}
+
+/* === QUESTION COUNTER === */
+.q-counter{
+  background:linear-gradient(135deg,#2a1414 0%,#1a0e0e 100%);
+  border:1px solid #3a1e1e;
+  border-radius:16px;
+  padding:14px 16px;
+  margin-bottom:12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  position:relative;
+  overflow:hidden;
+}
+.q-counter::before{
+  content:'';
+  position:absolute;
+  top:-40px;
+  right:-40px;
+  width:120px;
+  height:120px;
+  background:radial-gradient(circle,rgba(255,51,51,0.15) 0%,transparent 70%);
+  pointer-events:none;
+}
+.qc-info{flex:1;}
+.qc-lbl{font-size:10px;color:rgba(255,100,100,0.7);letter-spacing:0.6px;font-weight:500;margin-bottom:3px;}
+.qc-title{font-size:17px;font-weight:700;color:#fff;}
+.qc-nav{display:flex;gap:6px;}
+.qc-btn{
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.08);
+  border:0.5px solid rgba(255,255,255,0.12);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:16px;
+  color:#fff;
+  cursor:pointer;
+}
+.qc-btn:disabled{opacity:0.3;cursor:not-allowed;}
+.qc-btn:active:not(:disabled){background:rgba(255,255,255,0.15);}
+
+/* === QUESTION TEXT === */
+.q-text-card{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:14px;
+  padding:14px 16px;
+  margin-bottom:10px;
+}
+.q-text-lbl{font-size:10px;color:#666;letter-spacing:0.4px;font-weight:500;margin-bottom:8px;}
+.q-text-content{font-size:14px;line-height:1.6;color:#e5e5e5;}
+
+/* === OPTIONS === */
+.opts-card{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:14px;
+  padding:14px 16px;
+  margin-bottom:10px;
+}
+.opts-lbl{font-size:10px;color:#666;letter-spacing:0.4px;font-weight:500;margin-bottom:10px;}
+.opt-item{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:10px 0;
+  border-bottom:0.5px solid #242424;
+}
+.opt-item:last-child{border-bottom:none;padding-bottom:0;}
+.opt-item:first-child{padding-top:0;}
+.opt-letter{
+  width:24px;
+  height:24px;
+  min-width:24px;
+  border-radius:50%;
+  background:#252525;
+  color:#888;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:11px;
+  font-weight:600;
+  margin-top:1px;
+}
+.opt-letter.correct{background:#27AE60;color:#fff;}
+.opt-text{flex:1;font-size:13px;line-height:1.5;color:#ccc;padding-top:3px;}
+.opt-item.correct .opt-text{color:#88c9a3;font-weight:500;}
+.opt-check{
+  font-size:14px;
+  color:#27AE60;
+  margin-top:3px;
+  opacity:0;
+}
+.opt-item.correct .opt-check{opacity:1;}
+
+/* === SECTION === */
+.sec{margin:14px 2px 10px;}
+.sec-title{font-size:13px;font-weight:600;color:#eee;}
+
+/* === ACTION BUTTONS GRID === */
+.actions-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:10px;
+}
+.mini-action{
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:12px;
+  padding:13px 10px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  transition:all 0.15s;
+}
+.mini-action:active{background:#222;border-color:#333;}
+.mini-action-icon{font-size:20px;}
+.mini-action-text{font-size:11px;color:#ccc;font-weight:500;text-align:center;line-height:1.3;}
+
+/* === FULL WIDTH ACTION === */
+.action{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 14px;
+  background:#1a1a1a;
+  border:0.5px solid #262626;
+  border-radius:12px;
+  margin-bottom:7px;
+  cursor:pointer;
+  transition:all 0.15s;
+}
+.action:active{background:#222;}
+.action-icon{
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  background:rgba(255,255,255,0.04);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:15px;
+  flex-shrink:0;
+}
+.action-text{flex:1;font-size:14px;color:#eee;font-weight:500;}
+.action-sub{font-size:10px;color:#666;margin-top:2px;font-weight:400;}
+.action-arr{font-size:14px;color:#444;}
+
+.action.highyield{
+  background:linear-gradient(135deg,#2a2414 0%,#1a1608 100%);
+  border-color:rgba(244,208,63,0.25);
+}
+.action.highyield .action-icon{background:rgba(244,208,63,0.12);}
+.action.highyield .action-text{color:#d4b547;}
+
+.action.danger{background:rgba(255,51,51,0.06);border-color:rgba(255,51,51,0.2);}
+.action.danger .action-text{color:#FF3333;}
+.action.danger .action-icon{background:rgba(255,51,51,0.1);}
+
+/* === BOTTOM STICKY CTA === */
+.cta-bar{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:rgba(14,14,14,0.95);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-top:0.5px solid #1e1e1e;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom,0));
+  z-index:100;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.save-btn{
+  width:100%;
+  padding:15px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#FF3333 0%,#C0392B 100%);
+  color:#fff;
+  font-size:15px;
+  font-weight:700;
+  border:none;
+  cursor:pointer;
+  box-shadow:0 4px 16px rgba(255,51,51,0.25);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+}
+.save-btn:active{transform:scale(0.98);}
+
+/* === JUMP MODAL === */
+.modal-bg{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.75);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+  z-index:200;
+}
+.modal-bg.show{display:flex;}
+.modal{
+  width:100%;
+  max-width:420px;
+  background:#161616;
+  border-top-left-radius:24px;
+  border-top-right-radius:24px;
+  padding:22px 20px calc(22px + env(safe-area-inset-bottom,0));
+}
+.modal-handle{width:36px;height:4px;background:#333;border-radius:2px;margin:0 auto 18px;}
+.modal-title{font-size:18px;font-weight:700;color:#fff;margin-bottom:4px;}
+.modal-sub{font-size:12px;color:#777;margin-bottom:20px;}
+
+.num-input-wrap{
+  background:#1a1a1a;
+  border:1px solid #2a2a2a;
+  border-radius:14px;
+  padding:18px 20px;
+  margin-bottom:16px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.num-input-wrap:focus-within{border-color:#FF3333;}
+.num-input{
+  flex:1;
+  background:transparent;
+  border:none;
+  color:#fff;
+  font-size:28px;
+  font-weight:700;
+  outline:none;
+  -moz-appearance:textfield;
+}
+.num-input::-webkit-outer-spin-button,
+.num-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+.num-suffix{color:#666;font-size:14px;font-weight:500;}
+
+.start-btn{
+  width:100%;
+  padding:15px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#FF3333 0%,#C0392B 100%);
+  color:#fff;
+  font-size:15px;
+  font-weight:600;
+  border:none;
+  cursor:pointer;
+  box-shadow:0 4px 16px rgba(255,51,51,0.25);
+}
+
+@media (min-width:500px){
+  body{max-width:420px;margin:0 auto;border-left:1px solid #1e1e1e;border-right:1px solid #1e1e1e;min-height:100vh;}
+  .topbar{max-width:420px;}
+  .cta-bar{max-width:420px;margin:0 auto;}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="back-btn" onclick="alert('Назад до тесту')">‹</div>
+  <div class="top-info">
+    <div class="top-title">Редагування питань</div>
+    <div class="top-sub">1 заняття 2023 (1)</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="q-counter">
+    <div class="qc-info">
+      <div class="qc-lbl">ПИТАННЯ</div>
+      <div class="qc-title">1 з 23</div>
+    </div>
+    <div class="qc-nav">
+      <button class="qc-btn" disabled>‹</button>
+      <button class="qc-btn" onclick="openJump()">#</button>
+      <button class="qc-btn" onclick="nextQ()">›</button>
+    </div>
+  </div>
+
+  <div class="q-text-card">
+    <div class="q-text-lbl">ТЕКСТ ПИТАННЯ</div>
+    <div class="q-text-content">❓ У пацієнта з субфебрильною температурою в біоптаті лімфовузла виявлено гранульоми з казеозним некрозом у центрі, оточені епітеліоїдними клітинами, клітинами Пирогова-Лангханса та лімфоцитами. Для якого захворювання це характерно?</div>
+  </div>
+
+  <div class="opts-card">
+    <div class="opts-lbl">ВАРІАНТИ ВІДПОВІДЕЙ</div>
+
+    <div class="opt-item">
+      <div class="opt-letter">A</div>
+      <div class="opt-text">Лімфогранулематозу</div>
+      <div class="opt-check">✓</div>
+    </div>
+    <div class="opt-item">
+      <div class="opt-letter">B</div>
+      <div class="opt-text">Лімфосаркоми</div>
+      <div class="opt-check">✓</div>
+    </div>
+    <div class="opt-item">
+      <div class="opt-letter">C</div>
+      <div class="opt-text">Лімфолейкозу</div>
+      <div class="opt-check">✓</div>
+    </div>
+    <div class="opt-item correct">
+      <div class="opt-letter correct">D</div>
+      <div class="opt-text">Туберкульозу</div>
+      <div class="opt-check">✓</div>
+    </div>
+    <div class="opt-item">
+      <div class="opt-letter">E</div>
+      <div class="opt-text">Лімфаденіту</div>
+      <div class="opt-check">✓</div>
+    </div>
+  </div>
+
+  <div class="sec"><div class="sec-title">Редагувати питання</div></div>
+
+  <div class="actions-grid">
+    <div class="mini-action" onclick="alert('Редагувати текст питання')">
+      <div class="mini-action-icon">📝</div>
+      <div class="mini-action-text">Текст<br>питання</div>
+    </div>
+    <div class="mini-action" onclick="alert('Редагувати варіанти')">
+      <div class="mini-action-icon">📋</div>
+      <div class="mini-action-text">Варіанти<br>відповідей</div>
+    </div>
+    <div class="mini-action" onclick="alert('Вказати правильну')">
+      <div class="mini-action-icon">✅</div>
+      <div class="mini-action-text">Правильна<br>відповідь</div>
+    </div>
+    <div class="mini-action" onclick="alert('Додати/змінити картинку')">
+      <div class="mini-action-icon">🖼</div>
+      <div class="mini-action-text">Малюнок<br>питання</div>
+    </div>
+  </div>
+
+  <div class="sec"><div class="sec-title">Пояснення</div></div>
+
+  <div class="action highyield" onclick="alert('Переглянути HIGH YIELD')">
+    <div class="action-icon">📖</div>
+    <div>
+      <div class="action-text">Переглянути повне пояснення</div>
+      <div class="action-sub" style="color:#8a7a32;">HIGH YIELD розбір</div>
+    </div>
+    <div class="action-arr" style="margin-left:auto;color:#8a7a32;">›</div>
+  </div>
+
+  <div class="action" onclick="alert('Редагувати пояснення вручну')">
+    <div class="action-icon" style="background:rgba(244,208,63,0.1);">💡</div>
+    <div>
+      <div class="action-text">Редагувати пояснення</div>
+      <div class="action-sub">Виправити вручну</div>
+    </div>
+    <div class="action-arr" style="margin-left:auto;">›</div>
+  </div>
+
+  <div class="action" onclick="alert('Перегенерувати через AI')">
+    <div class="action-icon" style="background:rgba(93,202,165,0.12);">🤖</div>
+    <div>
+      <div class="action-text">Перегенерувати через AI</div>
+      <div class="action-sub">Gemini створить новий варіант</div>
+    </div>
+    <div class="action-arr" style="margin-left:auto;">›</div>
+  </div>
+
+  <div class="action danger" onclick="alert('Видалити це питання?')" style="margin-top:14px;">
+    <div class="action-icon">🗑</div>
+    <div>
+      <div class="action-text">Видалити питання</div>
+    </div>
+    <div class="action-arr" style="margin-left:auto;">›</div>
+  </div>
+
+</div>
+
+<div class="cta-bar">
+  <button class="save-btn" onclick="alert('💾 Тест збережено!')">
+    💾 Зберегти весь тест
+  </button>
+</div>
+
+<!-- Jump modal -->
+<div class="modal-bg" id="jumpModal" onclick="closeJump(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Перейти до питання</div>
+    <div class="modal-sub">Введіть номер питання від 1 до 23</div>
+
+    <div class="num-input-wrap">
+      <input type="number" class="num-input" id="jumpInput" min="1" max="23" placeholder="1" inputmode="numeric">
+      <div class="num-suffix">з 23</div>
+    </div>
+
+    <button class="start-btn" onclick="doJump()">Перейти →</button>
+  </div>
+</div>
+
+<script>
+var currentQ=1;
+var totalQ=23;
+
+function nextQ(){
+  if(currentQ<totalQ){
+    currentQ++;
+    updateCounter();
+  }
+}
+function updateCounter(){
+  document.querySelector('.qc-title').textContent=currentQ+' з '+totalQ;
+  document.querySelectorAll('.qc-btn')[0].disabled=currentQ===1;
+  document.querySelectorAll('.qc-btn')[2].disabled=currentQ===totalQ;
+}
+
+function openJump(){
+  document.getElementById('jumpModal').classList.add('show');
+  setTimeout(function(){document.getElementById('jumpInput').focus();},300);
+}
+function closeJump(e){
+  if(e.target.id==='jumpModal') document.getElementById('jumpModal').classList.remove('show');
+}
+function doJump(){
+  var v=parseInt(document.getElementById('jumpInput').value);
+  if(v>=1&&v<=totalQ){
+    currentQ=v;
+    updateCounter();
+    document.getElementById('jumpModal').classList.remove('show');
+  } else {
+    alert('Введіть число від 1 до '+totalQ);
+  }
+}
+
+window.addEventListener('scroll',function(){
+  var tb=document.querySelector('.topbar');
+  if(window.scrollY>10) tb.classList.add('scrolled');
+  else tb.classList.remove('scrolled');
+});
+</script>
+
+</body>
+</html>
